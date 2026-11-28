@@ -16,10 +16,7 @@ let package = Package(
         .package(url: "https://github.com/apple/swift-argument-parser.git", from: "1.8.2"),
         .package(url: "https://github.com/amine2233/swift-command-line-kit.git", exact: "1.1.0"),
         .package(url: "https://github.com/tuist/Path", exact: "0.3.8"),
-        .package(
-            url: "https://github.com/amine2233/swift-git-provides-network.git",
-            from: "1.0.0"
-        ),
+        .package(url: "https://github.com/amine2233/swift-git-provider-kit.git", exact: "1.0.2"),
         .package(url: "https://github.com/amine2233/swift-logger-kit.git", from: "1.0.0"),
         .package(url: "https://github.com/jpsim/Yams.git", from: "6.0.2"),
         .package(url: "https://github.com/amine2233/Validation.git", from: "0.0.2"),
@@ -82,10 +79,10 @@ let package = Package(
             name: "GitCommandLine",
             dependencies: [
                 .target(name: "CommandLineKitCompat"),
-                .product(name: "GitProviderNetwork", package: "swift-git-provides-network"),
-                .product(name: "GitProviderNetworkDetection", package: "swift-git-provides-network"),
-                .product(name: "GitProviderNetworkGitlab", package: "swift-git-provides-network"),
-                .product(name: "GitProviderNetworkGithub", package: "swift-git-provides-network"),
+                .product(name: "GitProviderNetwork", package: "swift-git-provider-kit"),
+                .product(name: "GitProviderNetworkDetection", package: "swift-git-provider-kit"),
+                .product(name: "GitProviderNetworkGitlab", package: "swift-git-provider-kit"),
+                .product(name: "GitProviderNetworkGithub", package: "swift-git-provider-kit"),
                 .target(name: "ExecutorCore")
             ]
         ),
@@ -113,7 +110,7 @@ let package = Package(
             dependencies: [
                 .target(name: "CommandLineKitCompat"),
                 .target(name: "GitCommandLine"),
-                .product(name: "GitProviderModel", package: "swift-git-provides-network"),
+                .product(name: "GitProviderModel", package: "swift-git-provider-kit"),
                 .product(name: "Yams", package: "Yams"),
                 .product(name: "Validation", package: "Validation")
             ]
@@ -132,11 +129,11 @@ let package = Package(
         .target(
             name: "PullRequestCommentKit",
             dependencies: [
-                .product(name: "GitProviderModel", package: "swift-git-provides-network"),
-                .product(name: "GitProviderNetwork", package: "swift-git-provides-network"),
-                .product(name: "GitProviderNetworkDetection", package: "swift-git-provides-network"),
-                .product(name: "GitProviderNetworkGitlab", package: "swift-git-provides-network"),
-                .product(name: "GitProviderNetworkGithub", package: "swift-git-provides-network"),
+                .product(name: "GitProviderModel", package: "swift-git-provider-kit"),
+                .product(name: "GitProviderNetwork", package: "swift-git-provider-kit"),
+                .product(name: "GitProviderNetworkDetection", package: "swift-git-provider-kit"),
+                .product(name: "GitProviderNetworkGitlab", package: "swift-git-provider-kit"),
+                .product(name: "GitProviderNetworkGithub", package: "swift-git-provider-kit"),
                 .target(name: "LoggingKitCompat"),
                 .target(name: "ExecutorCore")
             ]

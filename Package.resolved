@@ -1,5 +1,5 @@
 {
-  "originHash" : "bfa7a3ea3f71987fcccfa678ab28d0fe08d70097b3a4c598f6124a9d3456f5f5",
+  "originHash" : "5ef78a8f14ff29d952ac55a3d34cfad78bc0712403ab528a543647536ada588c",
   "pins" : [
     {
       "identity" : "github-rest-api-swift-openapi",
@@ -47,12 +47,12 @@
       }
     },
     {
-      "identity" : "swift-git-provides-network",
+      "identity" : "swift-git-provider-kit",
       "kind" : "remoteSourceControl",
-      "location" : "https://github.com/amine2233/swift-git-provides-network",
+      "location" : "https://github.com/amine2233/swift-git-provider-kit.git",
       "state" : {
-        "revision" : "9561f0f71d6fd63d9b97dcbd789d18fc266501a1",
-        "version" : "1.0.1"
+        "revision" : "28752877671d337aea28386fa6d79dbae760023c",
+        "version" : "1.0.2"
       }
     },
     {
