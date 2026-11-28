@@ -1,0 +1,232 @@
+# mise tasks for building and installing semantic-release.
+#   mise run build        # release build
+#   mise run install      # build + install to ~/.local/bin (per-user, no sudo)
+#   mise run setup-path   # optionally add ~/.local/bin to your shell PATH
+#   mise tasks            # list everything
+
+[tools]
+# Swift toolchain — provisioned by mise so CI works on Linux (where ubuntu
+# runners ship no Swift) as well as macOS.
+swift = "6.3.3"
+
+[env]
+# Per-user install prefix — the best-practice location for user binaries
+# (no sudo, doesn't touch the rest of the machine). Override with INSTALL_DIR=...
+INSTALL_DIR = "{{ env.HOME }}/.local/bin"
+# Installed command name (the Swift product is also semantic-release).
+BIN_NAME = "semantic-release"
+# Make the install dir visible on PATH inside this project's mise environment,
+# so the freshly-installed binary resolves without touching your shell profile.
+_.path = ["{{ env.HOME }}/.local/bin"]
+# Ubuntu 26.04 runners lack libxml2.so.2, needed by the 24.04 Swift toolchain and executor.
+_.source = "Scripts/linux-compat-libs.sh"
+
+[tasks.build]
+description = "Build the release binary"
+run = "swift build -c release"
+
+[tasks.build-release]
+description = "Build release binary and rename for distribution (used by CI)"
+usage = '''
+flag "--arch <arch>" help="Target architecture, e.g. arm64 or x86_64 (empty = host)." default=""
+'''
+run = '''
+#!/usr/bin/env bash
+set -euo pipefail
+# Linux has no ABI-stable system Swift runtime; link it in so the tarball runs anywhere.
+# ReleaseKit pulls in FoundationNetworking, whose static library needs libcurl at link time.
+STATIC=""
+if [ "$(uname -s)" = "Linux" ]; then
+    # -lcurl needs libcurl.so, which only the dev package provides (the runtime package has libcurl.so.4 only).
+    if ! ldconfig -p | grep -q 'libcurl\.so '; then
+        SUDO=$(command -v sudo || true)
+        $SUDO apt-get update -qq
+        $SUDO apt-get install -y -qq libcurl4-openssl-dev
+    fi
+    STATIC="--static-swift-stdlib -Xlinker -lcurl"
+fi
+swift build -c release --disable-sandbox $STATIC ${usage_arch:+--arch "$usage_arch"}
+BIN_DIR=$(swift build -c release --show-bin-path --disable-sandbox ${usage_arch:+--arch "$usage_arch"})
+mkdir -p .build/release
+# .build/release is a symlink to the host-arch build dir, so source and destination can be the same file
+[ "$BIN_DIR/semantic-release" -ef ".build/release/$BIN_NAME" ] || cp "$BIN_DIR/semantic-release" ".build/release/$BIN_NAME"
+'''
+
+[tasks.release]
+description = "Run semantic-release. Use --dry-run to preview without publishing."
+tools = { "github:executor-cli/executor" = "0.28.5" }
+usage = '''
+flag "-d --dry-run" help="Preview the release without publishing (no tag, no commit, no GitHub Release)"
+flag "--write-change-log" help="Enable writing a changelog"
+flag "--skip-ci/--no-skip-ci" help="Skip CI (default: --skip-ci)" default="true"
+flag "--verbose" help="Enable verbose mode"
+'''
+run = '''
+#!/usr/bin/env bash
+set -euo pipefail
+
+dry_run_opt=""
+if [[ "${usage_dry_run:-}" == "true" ]]; then
+    dry_run_opt="--dry-run"
+fi
+
+enable_changelog_opt=""
+if [[ "${usage_write_change_log:-}" == "true" ]]; then
+    enable_changelog_opt="--write-change-log"
+fi
+
+enable_verbose_opt=""
+if [[ "${usage_verbose:-}" == "true" ]]; then
+    enable_verbose_opt="--verbose"
+fi
+
+skip_ci_opt="--skip-ci"
+if [[ "${usage_skip_ci:-}" == "false" ]]; then
+    skip_ci_opt="--no-skip-ci"
+fi
+
+executor release package $dry_run_opt $enable_changelog_opt $enable_verbose_opt $skip_ci_opt --current-directory .
+'''
+
+[tasks.test]
+description = "Run the test suite (cross-platform)"
+run = "swift test"
+
+# --- Tasks consumed by amine2233/ci-shared (keep these names stable) ---
+
+[tasks.format]
+description = "Format the code using SwiftFormat (executor)"
+tools = { "github:executor-cli/executor" = "0.28.5" }
+run = "executor format ."
+
+[tasks.check_code]
+description = "Lint source code (executor)"
+tools = { "github:executor-cli/executor" = "0.28.5" }
+run = "executor linting code ./Sources --reporter console"
+
+[tasks.check_documentation]
+description = "Lint code documentation (executor)"
+tools = { "github:executor-cli/executor" = "0.28.5" }
+run = "executor linting documentation ./Sources --reporter console"
+
+[tasks.check_merge_request_title]
+description = "Lint the pull request title and post the result as a PR comment."
+tools = { "github:executor-cli/executor" = "0.28.5" }
+run = '''
+#!/usr/bin/env bash
+set -euo pipefail
+# ponytail: executor expects CI_MERGE_REQUEST_TITLE (GitLab-style), simulate it from GitHub API
+export CI_MERGE_REQUEST_TITLE=$(gh pr view "${COMMENT_TARGET?}" --json title -q .title)
+executor check-ci merge-request-title --post-comment --comment-token "${GITHUB_TOKEN?}" --comment-target "${COMMENT_TARGET?}"
+'''
+
+[tasks.lint]
+description = "Run all static checks (code + documentation) — used by CI's lint job"
+tools = { "github:executor-cli/executor" = "0.28.5" }
+run = '''
+#!/usr/bin/env bash
+set -euo pipefail
+# ponytail: executor format has no --lint flag, so format then diff the diff
+before=$(git diff)
+executor format .
+if [[ "$before" != "$(git diff)" ]]; then
+    git diff
+    echo "❌ formatting changed files — commit the result of 'mise format'" >&2
+    exit 1
+fi
+executor linting code ./Sources --reporter console
+executor linting documentation ./Sources --reporter console
+'''
+
+[tasks.test-coverage]
+description = "Run tests with coverage (macOS only; used by CI when coverage is enabled)"
+tools = { "github:executor-cli/executor" = "0.28.5" }
+run = '''
+#!/usr/bin/env bash
+set -euo pipefail
+executor swift test --enable-code-coverage
+executor test report --report-for-type swift ./
+executor coverage swift --verbose
+'''
+
+[tasks.build_documentations]
+description = "Build the documentation using docc"
+tools = { "github:executor-cli/executor" = "0.28.5" }
+usage = '''
+arg <platform> help="The default platform" default="macOS" {
+    choices "iOS" "macOS"
+}
+flag "--hosting-base-path <hosting-base-path>" help="Hosting base path" default="" env="HOSTING_BASE_PATH"
+flag "--main-library-name <main-library-name>" help="The main package library" default="semantic-release-cli-Package" env="MAIN_LIBRARY_NAME"
+flag "--serve" help="Start a Python HTTP server after building"
+'''
+run = '''
+#!/usr/bin/env bash
+set -euo pipefail
+executor xcodebuild docc\
+    --platform "${usage_platform?}"\
+    --hosting-base-path "${usage_hosting_base_path?}"\
+    --output-path "public"\
+    --filter-scheme "semantic-release"\
+    --verbose
+if [[ "${usage_serve:-}" == "true" ]]; then
+    python3 -m http.server -d public
+fi
+'''
+
+[tasks.run]
+description = "Run the CLI (pass args after --)"
+run = "swift run semantic-release"
+
+[tasks.install]
+description = "Build (release) and install semantic-release to a bin dir (default: ~/.local/bin)"
+depends = ["build"]
+usage = '''
+flag "--bin-path <dir>" help="Target directory (default: $INSTALL_DIR, i.e. ~/.local/bin)"
+'''
+run = '''
+#!/usr/bin/env bash
+set -euo pipefail
+# Priority: --bin-path flag > $INSTALL_DIR env > ~/.local/bin
+DIR="${usage_bin_path:-${INSTALL_DIR:-$HOME/.local/bin}}"
+mkdir -p "$DIR"
+BIN="$(swift build -c release --show-bin-path)/semantic-release"
+install -m 0755 "$BIN" "$DIR/$BIN_NAME"
+echo "Installed $BIN_NAME -> $DIR/$BIN_NAME"
+case ":${PATH}:" in
+  *":$DIR:"*) ;;
+  *) echo "note: $DIR is not on your PATH — run 'mise run setup-path' (for ~/.local/bin) or add it manually" ;;
+esac
+'''
+
+[tasks.uninstall]
+description = "Remove semantic-release from a bin dir (default: ~/.local/bin)"
+usage = '''
+flag "--bin-path <dir>" help="Directory to remove from (default: $INSTALL_DIR, i.e. ~/.local/bin)"
+'''
+run = '''
+#!/usr/bin/env bash
+set -euo pipefail
+DIR="${usage_bin_path:-${INSTALL_DIR:-$HOME/.local/bin}}"
+rm -f "$DIR/$BIN_NAME"
+echo "Removed $DIR/$BIN_NAME"
+'''
+
+[tasks.setup-path]
+description = "Optionally add ~/.local/bin to PATH in your shell profile (idempotent)"
+run = '''
+set -e
+case "$(basename "${SHELL:-/bin/zsh}")" in
+  zsh)  PROFILE="$HOME/.zshrc" ;;
+  bash) PROFILE="$HOME/.bashrc" ;;
+  *)    PROFILE="$HOME/.profile" ;;
+esac
+LINE='export PATH="$HOME/.local/bin:$PATH"'
+if [ -f "$PROFILE" ] && grep -qF "$LINE" "$PROFILE"; then
+  echo "$PROFILE already puts ~/.local/bin on PATH"
+else
+  printf '\n# Added by semantic-release (mise run setup-path)\n%s\n' "$LINE" >> "$PROFILE"
+  echo "Added ~/.local/bin to PATH in $PROFILE"
+  echo "Restart your shell or run: source $PROFILE"
+fi
+'''
