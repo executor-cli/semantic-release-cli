@@ -24,8 +24,10 @@ ci-release release package [--dry-run] [--write-change-log]
 
 ```bash
 swift build -c release
-swift test
+mise run test
 ```
+
+`mise run test` runs `swift test` under a 10-minute time limit and names the last started test if it is hit.
 
 Requires Swift 6.1 and runs on macOS 14+ and Linux. The `gitlab-network` and `logger-kit` dependencies are still
 hosted on GitLab, so resolving needs access to them.
