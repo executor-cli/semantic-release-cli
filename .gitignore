@@ -27,5 +27,6 @@ app-*.log
 .keychain-list-certs-output
 .completion-output/
 .match-s3-fetch-output/
+.swiftpm
 /factory/jobs/
 /.worktrees/

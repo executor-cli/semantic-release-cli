@@ -7,7 +7,7 @@
 [tools]
 # Swift toolchain — provisioned by mise so CI works on Linux (where ubuntu
 # runners ship no Swift) as well as macOS.
-swift = "6.3.3"
+swift = "6.4.3"
 
 [env]
 # Per-user install prefix — the best-practice location for user binaries
