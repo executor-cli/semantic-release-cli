@@ -197,22 +197,22 @@ private struct EnvironmentVariablesGitCommandGitlab: EnvironmentVariablesGitComm
 extension GitProviderNetwork.EnvironmentVariables {
     /// The Git author email address from the GIT_AUTHOR_EMAIL environment variable.
     fileprivate var gitAuthorEmail: String? {
-        ProcessInfo.processInfo.environment["GIT_AUTHOR_EMAIL"]
+        self["GIT_AUTHOR_EMAIL"]
     }
 
     /// The Git author name from the GIT_AUTHOR_NAME environment variable.
     fileprivate var gitAuthorName: String? {
-        ProcessInfo.processInfo.environment["GIT_AUTHOR_NAME"]
+        self["GIT_AUTHOR_NAME"]
     }
 
     /// The CI GITLAB_TOKEN_NAME environment variable, used to push commit by the bot_user.
     fileprivate var gitTokenName: String? {
-        ProcessInfo.processInfo.environment["GITLAB_TOKEN_NAME"]
+        self["GITLAB_TOKEN_NAME"]
     }
 
     /// The GIT_INITIAL_TAG to fallback for empty tags project.
     fileprivate var gitInitialTag: String? {
-        ProcessInfo.processInfo.environment["GIT_INITIAL_TAG"]
+        self["GIT_INITIAL_TAG"]
     }
 }
 
@@ -220,28 +220,28 @@ extension GitProviderNetwork.EnvironmentVariables {
 extension GitProviderNetwork.EnvironmentVariables {
     /// The CI job token from the CI_JOB_TOKEN environment variable.
     fileprivate var gitlabJobToken: String? {
-        ProcessInfo.processInfo.environment["CI_JOB_TOKEN"]
+        self["CI_JOB_TOKEN"]
     }
 
     /// The CI server host from the CI_SERVER_HOST environment variable.
     fileprivate var gitlabServerHost: String? {
-        ProcessInfo.processInfo.environment["CI_SERVER_HOST"]
+        self["CI_SERVER_HOST"]
     }
 
     /// The CI repository url from the CI_REPOSITORY_URL environment variable.
     fileprivate var gitlabRepositoryURL: String? {
-        ProcessInfo.processInfo.environment["CI_REPOSITORY_URL"]
+        self["CI_REPOSITORY_URL"]
     }
 
     /// The CI GITLAB_TOKEN environment variable, used to push commit by the bot_user.
     fileprivate var gitlabGitToken: String? {
-        ProcessInfo.processInfo.environment["GITLAB_TOKEN"]
+        self["GITLAB_TOKEN"]
     }
 
     /// The CI_MERGE_REQUEST_TITLE this variable is come from gitlab-ci and you not need to override or to add
     /// inside your job
     fileprivate var gitlabMergeRequestTitle: String? {
-        ProcessInfo.processInfo.environment["CI_MERGE_REQUEST_TITLE"]
+        self["CI_MERGE_REQUEST_TITLE"]
     }
 }
 
@@ -249,7 +249,7 @@ extension GitProviderNetwork.EnvironmentVariables {
 extension GitProviderNetwork.EnvironmentVariables {
     /// The GitHub token from the GITHUB_TOKEN environment variable.
     fileprivate var githubGitToken: String? {
-        ProcessInfo.processInfo.environment["GITHUB_TOKEN"]
+        self["GITHUB_TOKEN"]
     }
 
     /// The GitHub pull request title from the GITHUB_PULL_REQUEST_TITLE environment variable.
@@ -265,20 +265,37 @@ extension GitProviderNetwork.EnvironmentVariables {
     /// Returns `nil` outside a `pull_request` / `pull_request_target` event, or when the workflow omits
     /// the mapping.
     fileprivate var githubPullRequestTitle: String? {
-        ProcessInfo.processInfo.environment["GITHUB_PULL_REQUEST_TITLE"]
+        self["GITHUB_PULL_REQUEST_TITLE"]
     }
 }
 
 extension GitCommandLine.Factory {
     /// Auto-detects the current git provider and returns the matching environment
     /// variables implementation. Falls back to GitLab when detection fails.
-    public static func makeEnvironmentVariables() -> any EnvironmentVariablesGitCommand {
-        let provider = (try? GitProviderDetectionFactory.makeDefault().detectRepositoryProvider()) ?? .gitlab
+    ///
+    /// - Parameters:
+    ///   - processInfoProvider: The environment used for detection and for every variable. Defaults to the
+    /// process environment.
+    ///   - gitRemoteProvider: The remote lookup used when no CI environment is detected. Defaults to
+    /// `GitRemoteProviderDefault()`.
+    public static func makeEnvironmentVariables(
+        processInfoProvider: any ProcessInfoProvider = .default,
+        gitRemoteProvider: any GitRemoteProvider = GitRemoteProviderDefault()
+    ) -> any EnvironmentVariablesGitCommand {
+        let detection = GitProviderDetectionFactory.makeDefault(
+            processInfoProvider: processInfoProvider,
+            gitRemoteProvider: gitRemoteProvider
+        )
+        let provider = (try? detection.detectRepositoryProvider()) ?? .gitlab
         switch provider {
         case .github:
-            return EnvironmentVariablesGitCommandGithub(envionement: EnvironmentVariablesFactory.makeGithub())
+            return EnvironmentVariablesGitCommandGithub(
+                envionement: EnvironmentVariablesFactory.makeGithub(processInfoProvider: processInfoProvider)
+            )
         case .gitlab:
-            return EnvironmentVariablesGitCommandGitlab(envionement: EnvironmentVariablesFactory.makeGitlab())
+            return EnvironmentVariablesGitCommandGitlab(
+                envionement: EnvironmentVariablesFactory.makeGitlab(processInfoProvider: processInfoProvider)
+            )
         }
     }
 }
