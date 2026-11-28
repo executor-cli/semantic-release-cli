@@ -3,38 +3,38 @@
 import PackageDescription
 
 let package = Package(
-    name: "ci-release",
+    name: "semantic-release-cli",
     platforms: [.macOS(.v14)],
     products: [
         .library(name: "CheckCI", targets: ["CheckCI"]),
         .library(name: "ReleaseKit", targets: ["ReleaseKit"]),
         .library(name: "GitCommandLine", targets: ["GitCommandLine"]),
         .library(name: "PullRequestCommentKit", targets: ["PullRequestCommentKit"]),
-        .executable(name: "ci-release", targets: ["ci-release"])
+        .executable(name: "semantic-release", targets: ["SemanticReleaseCLI"])
     ],
     dependencies: [
         .package(url: "https://github.com/apple/swift-argument-parser.git", from: "1.8.2"),
         .package(url: "https://github.com/amine2233/swift-command-line-kit.git", exact: "1.1.0"),
         .package(url: "https://github.com/tuist/Path", exact: "0.3.8"),
         .package(
-            url: "https://github.com/amine2233/swift-git-provides-network",
+            url: "https://github.com/amine2233/swift-git-provides-network.git",
             from: "1.0.0"
         ),
-        .package(url: "https://github.com/amine2233/swift-logger-kit", from: "1.0.0"),
+        .package(url: "https://github.com/amine2233/swift-logger-kit.git", from: "1.0.0"),
         .package(url: "https://github.com/jpsim/Yams.git", from: "6.0.2"),
         .package(url: "https://github.com/amine2233/Validation.git", from: "0.0.2"),
         .package(url: "https://github.com/ordo-one/TextTable", from: "0.0.2")
     ],
     targets: [
         .executableTarget(
-            name: "ci-release",
+            name: "SemanticReleaseCLI",
             dependencies: [
                 .product(name: "ArgumentParser", package: "swift-argument-parser"),
                 .target(name: "CheckCI"),
                 .target(name: "CommandLineKitCompat"),
                 .target(name: "ExecutorCore"),
                 .target(name: "GitCommandLine"),
-                .target(name: "LoggingKitWrapper"),
+                .target(name: "LoggingKitCompat"),
                 .target(name: "PullRequestCommentKit"),
                 .target(name: "ReleaseKit"),
                 .product(name: "TextTable", package: "TextTable")
@@ -70,12 +70,12 @@ let package = Package(
             ]
         ),
         .target(
-            name: "LoggingKitWrapper",
+            name: "LoggingKitCompat",
             dependencies: [
                 .target(name: "ExecutorCore"),
                 .product(name: "LoggerKit", package: "swift-logger-kit"),
-                .product(name: "LoggingKitSyslog", package: "swift-logger-kit"),
-                .product(name: "LoggingKitStderr", package: "swift-logger-kit")
+                .product(name: "LoggerKitSyslog", package: "swift-logger-kit"),
+                .product(name: "LoggerKitStderr", package: "swift-logger-kit")
             ]
         ),
         .target(
@@ -137,7 +137,7 @@ let package = Package(
                 .product(name: "GitProviderNetworkDetection", package: "swift-git-provides-network"),
                 .product(name: "GitProviderNetworkGitlab", package: "swift-git-provides-network"),
                 .product(name: "GitProviderNetworkGithub", package: "swift-git-provides-network"),
-                .target(name: "LoggingKitWrapper"),
+                .target(name: "LoggingKitCompat"),
                 .target(name: "ExecutorCore")
             ]
         ),

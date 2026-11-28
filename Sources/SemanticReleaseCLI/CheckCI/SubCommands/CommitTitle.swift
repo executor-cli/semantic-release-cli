@@ -2,7 +2,7 @@ import ArgumentParser
 import CheckCI
 import ExecutorCore
 import GitCommandLine
-import LoggingKitWrapper
+import LoggingKitCompat
 import PullRequestCommentKit
 
 struct CommitTitle: AsyncParsableCommand {

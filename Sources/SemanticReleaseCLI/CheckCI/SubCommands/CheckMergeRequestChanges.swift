@@ -2,7 +2,7 @@ import ArgumentParser
 import ExecutorCore
 import Foundation
 import GitCommandLine
-import LoggingKitWrapper
+import LoggingKitCompat
 import PullRequestCommentKit
 import TextTable
 

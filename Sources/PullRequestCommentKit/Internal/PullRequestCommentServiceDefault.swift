@@ -1,6 +1,6 @@
 import GitProviderModel
 import GitProviderNetwork
-import LoggingKitWrapper
+import LoggingKitCompat
 
 /// Delete-then-recreate implementation of ``PullRequestCommentService``.
 ///

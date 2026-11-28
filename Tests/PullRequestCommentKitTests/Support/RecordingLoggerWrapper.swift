@@ -1,5 +1,5 @@
 import Foundation
-import LoggingKitWrapper
+import LoggingKitCompat
 
 /// Test logger capturing warning and info messages so the no-target no-op and the
 /// posted-comment path can be asserted.

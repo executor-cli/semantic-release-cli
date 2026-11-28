@@ -1,5 +1,5 @@
 import GitProviderNetworkDetection
-import LoggingKitWrapper
+import LoggingKitCompat
 
 /// The single wiring seam for ``PullRequestCommentService``.
 ///

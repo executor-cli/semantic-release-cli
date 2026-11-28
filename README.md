@@ -38,4 +38,4 @@ hosted on GitLab, so resolving needs access to them.
 | `ReleaseKit` | Next version, changelog, release commit and provider release |
 | `GitCommandLine` | Git commands and CI environment variables |
 | `PullRequestCommentKit` | Posts and replaces merge/pull request comments |
-| `ExecutorCore`, `CommandLineKitCompat`, `LoggingKitWrapper` | Copied from executor; shared until they get their own package |
+| `ExecutorCore`, `CommandLineKitCompat`, `LoggingKitCompat` | Copied from executor; shared until they get their own package |
