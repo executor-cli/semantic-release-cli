@@ -7,7 +7,7 @@ if [[ "$#" -lt 3 ]]; then
 fi
 
 next_version=$2
-version_file="Sources/ci-release/Version/CIReleaseVersion.swift"
+version_file="Sources/SemanticReleaseCLI/Version/CIReleaseVersion.swift"
 
 sed -E "s/version = \"[0-9]+\.[0-9]+\.[0-9]+\"/version = \"${next_version}\"/" "$version_file" > "$version_file.next"
 mv -f "$version_file.next" "$version_file"

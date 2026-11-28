@@ -5,6 +5,6 @@ content:
   tag_format: "${version}"
   git_glob_patterns:
     - "CHANGELOG.md"
-    - "Sources/ci-release/Version/CIReleaseVersion.swift"
+    - "Sources/SemanticReleaseCLI/Version/CIReleaseVersion.swift"
   scripts:
     - './bumpversion.sh "${lastRelease.version}" "${nextRelease.version}" "${nextRelease.type}"'
