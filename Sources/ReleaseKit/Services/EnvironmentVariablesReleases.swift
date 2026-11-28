@@ -80,9 +80,10 @@ struct EnvironmentVariablesReleasesGitlab: EnvironmentVariablesReleases {
 
 extension ReleaseRun {
     static func makeProjectIDUseCase(
-        usingGitProvider provider: GitProvider
+        usingGitProvider provider: GitProvider,
+        processInfoProvider: any ProcessInfoProvider = .default
     ) -> any EnvironmentVariablesReleases {
-        DependencyValues.current.environmentVariablesReleases(provider)
+        DependencyValues.current.environmentVariablesReleases(provider, processInfoProvider)
     }
 }
 

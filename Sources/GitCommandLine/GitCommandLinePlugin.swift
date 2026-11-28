@@ -63,14 +63,22 @@ struct GitSetupServiceKey: DependencyKey {
 }
 
 struct EnvironmentVariablesGitCommandKey: DependencyKey {
-    static let liveValue: @Sendable (GitProvider) -> any EnvironmentVariablesGitCommand = { provider in
-        switch provider {
-        case .github:
-            EnvironmentVariablesGitCommandGithub(envionement: EnvironmentVariablesFactory.makeGithub())
-        case .gitlab:
-            EnvironmentVariablesGitCommandGitlab(envionement: EnvironmentVariablesFactory.makeGitlab())
+    static let liveValue: @Sendable (GitProvider, any ProcessInfoProvider)
+        -> any EnvironmentVariablesGitCommand = {
+            provider, processInfoProvider in
+            switch provider {
+            case .github:
+                EnvironmentVariablesGitCommandGithub(
+                    envionement: EnvironmentVariablesFactory
+                        .makeGithub(processInfoProvider: processInfoProvider)
+                )
+            case .gitlab:
+                EnvironmentVariablesGitCommandGitlab(
+                    envionement: EnvironmentVariablesFactory
+                        .makeGitlab(processInfoProvider: processInfoProvider)
+                )
+            }
         }
-    }
 }
 
 extension DependencyValues {
@@ -117,7 +125,8 @@ extension DependencyValues {
         set { self[GitSetupServiceKey.self] = newValue }
     }
 
-    var environmentVariablesGitCommand: @Sendable (GitProvider) -> any EnvironmentVariablesGitCommand {
+    var environmentVariablesGitCommand: @Sendable (GitProvider, any ProcessInfoProvider)
+        -> any EnvironmentVariablesGitCommand {
         get { self[EnvironmentVariablesGitCommandKey.self] }
         set { self[EnvironmentVariablesGitCommandKey.self] = newValue }
     }

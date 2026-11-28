@@ -155,14 +155,22 @@ struct ReleaseLocalServiceKey: DependencyKey {
 }
 
 struct EnvironmentVariablesReleasesKey: DependencyKey {
-    static let liveValue: @Sendable (GitProvider) -> any EnvironmentVariablesReleases = { provider in
-        switch provider {
-        case .github:
-            EnvironmentVariablesReleasesGithub(envionement: .github)
-        case .gitlab:
-            EnvironmentVariablesReleasesGitlab(envionement: .gitlab)
+    static let liveValue: @Sendable (GitProvider, any ProcessInfoProvider)
+        -> any EnvironmentVariablesReleases = {
+            provider, processInfoProvider in
+            switch provider {
+            case .github:
+                EnvironmentVariablesReleasesGithub(
+                    envionement: EnvironmentVariablesFactory
+                        .makeGithub(processInfoProvider: processInfoProvider)
+                )
+            case .gitlab:
+                EnvironmentVariablesReleasesGitlab(
+                    envionement: EnvironmentVariablesFactory
+                        .makeGitlab(processInfoProvider: processInfoProvider)
+                )
+            }
         }
-    }
 }
 
 extension DependencyValues {
@@ -241,7 +249,8 @@ extension DependencyValues {
         set { self[ReleaseLocalServiceKey.self] = newValue }
     }
 
-    var environmentVariablesReleases: @Sendable (GitProvider) -> any EnvironmentVariablesReleases {
+    var environmentVariablesReleases: @Sendable (GitProvider, any ProcessInfoProvider)
+        -> any EnvironmentVariablesReleases {
         get { self[EnvironmentVariablesReleasesKey.self] }
         set { self[EnvironmentVariablesReleasesKey.self] = newValue }
     }
