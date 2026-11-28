@@ -44,4 +44,5 @@ hosted on GitLab, so resolving needs access to them.
 
 Each module that builds services registers them in a `<Module>Plugin` (for example `ReleaseKitPlugin`) with
 [cascade-kit](https://github.com/amine2233/cascade-kit). The `semantic-release` executable assembles all the plugins
-once at startup; the public factories resolve through them and fall back to the live services when nothing is assembled.
+once at startup. Services declare what they need with `@Dependency(\.key)`, which falls back to the live service when
+nothing is assembled; tests override a key with `withDependencies`.
