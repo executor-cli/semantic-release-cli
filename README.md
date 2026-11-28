@@ -27,7 +27,7 @@ swift build -c release
 swift test
 ```
 
-Requires Swift 6.1 and runs on macOS 14+ and Linux. The `gitlab-network` and `logger-kit` dependencies are still
+Requires Swift 6.3 and runs on macOS 14+ and Linux. The `gitlab-network` and `logger-kit` dependencies are still
 hosted on GitLab, so resolving needs access to them.
 
 ## Modules
@@ -39,3 +39,7 @@ hosted on GitLab, so resolving needs access to them.
 | `GitCommandLine` | Git commands and CI environment variables |
 | `PullRequestCommentKit` | Posts and replaces merge/pull request comments |
 | `ExecutorCore`, `CommandLineKitCompat`, `LoggingKitCompat` | Copied from executor; shared until they get their own package |
+
+Each module that builds services registers them in a `<Module>Plugin` (for example `ReleaseKitPlugin`) with
+[cascade-kit](https://github.com/amine2233/cascade-kit). The `semantic-release` executable assembles all the plugins
+once at startup; the public factories resolve through them and fall back to the live services when nothing is assembled.
