@@ -1,16 +1,16 @@
-# ci-release
+# semantic-release
 
 Check merge/pull request requirements and release Swift package repositories, on GitLab and GitHub.
 
 The `check-ci` and `release` commands were extracted from [executor](https://gitlab.com/intech-consulting-app/shared/executor).
 Command names, options, environment variables and comment markers are unchanged, so a pipeline moves over by
-replacing `executor` with `ci-release`:
+replacing `executor` with `semantic-release`:
 
 ```bash
-ci-release check-ci commit-title [<path>]
-ci-release check-ci merge-request-title [--post-comment]
-ci-release check-ci merge-request-changes [--post-comment]
-ci-release release package [--dry-run] [--write-change-log]
+semantic-release check-ci commit-title [<path>]
+semantic-release check-ci merge-request-title [--post-comment]
+semantic-release check-ci merge-request-changes [--post-comment]
+semantic-release release package [--dry-run] [--write-change-log]
 ```
 
 ## Documentation
@@ -24,8 +24,10 @@ ci-release release package [--dry-run] [--write-change-log]
 
 ```bash
 swift build -c release
-swift test
+mise run test
 ```
+
+`mise run test` runs `swift test` under a 10-minute time limit and names the last started test if it is hit.
 
 Requires Swift 6.1 and runs on macOS 14+ and Linux. The `gitlab-network` and `logger-kit` dependencies are still
 hosted on GitLab, so resolving needs access to them.

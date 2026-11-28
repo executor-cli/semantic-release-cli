@@ -42,22 +42,18 @@ private final class PrinterMock: Printer, @unchecked Sendable {
 // MARK: - Tests
 
 final class GitCommandSetupServiceTests: XCTestCase {
-    private let envVars = [
-        "GITLAB_CI", "GITHUB_ACTIONS",
-        "GIT_AUTHOR_EMAIL", "GIT_AUTHOR_NAME",
-        "GITLAB_TOKEN", "GITLAB_TOKEN_NAME",
-        "CI_SERVER_HOST", "CI_PROJECT_PATH"
-    ]
+    private var processInfo = ProcessInfoProviderMock()
 
     override func setUp() {
         super.setUp()
-        envVars.forEach { unsetenv($0) }
-        setenv("GITLAB_CI", "true", 1)
+        processInfo = ProcessInfoProviderMock(["GITLAB_CI": "true"])
     }
 
-    override func tearDown() {
-        envVars.forEach { unsetenv($0) }
-        super.tearDown()
+    private func makeGitlabEnvironmentVariables() -> any EnvironmentVariablesGitCommand {
+        GitCommandLine.Factory.makeEnvironmentVariables(
+            processInfoProvider: processInfo,
+            gitRemoteProvider: GitRemoteProviderMock(remoteOriginURLReturnValue: nil)
+        )
     }
 
     // MARK: - GitCommandSetupServiceDefault Tests - Error Cases
@@ -70,18 +66,14 @@ final class GitCommandSetupServiceTests: XCTestCase {
 
         let service = GitCommandSetupServiceDefault(
             printer: printer,
-            gitCommandExecutable: executable
+            gitCommandExecutable: executable,
+            environmentVariables: makeGitlabEnvironmentVariables()
         )
 
         // Set server host and project path, but not token
-        setenv("CI_SERVER_HOST", "gitlab.example.com", 1)
-        setenv("CI_PROJECT_PATH", "group/project", 1)
-        unsetenv("GITLAB_TOKEN")
-
-        defer {
-            unsetenv("CI_SERVER_HOST")
-            unsetenv("CI_PROJECT_PATH")
-        }
+        processInfo["CI_SERVER_HOST"] = "gitlab.example.com"
+        processInfo["CI_PROJECT_PATH"] = "group/project"
+        processInfo["GITLAB_TOKEN"] = nil
 
         // WHEN & THEN
         XCTAssertThrowsError(
@@ -108,18 +100,14 @@ final class GitCommandSetupServiceTests: XCTestCase {
 
         let service = GitCommandSetupServiceDefault(
             printer: printer,
-            gitCommandExecutable: executable
+            gitCommandExecutable: executable,
+            environmentVariables: makeGitlabEnvironmentVariables()
         )
 
         // Set only job token and project path
-        setenv("GITLAB_TOKEN", "test-token", 1)
-        setenv("CI_PROJECT_PATH", "group/project", 1)
-        unsetenv("CI_SERVER_HOST")
-
-        defer {
-            unsetenv("GITLAB_TOKEN")
-            unsetenv("CI_PROJECT_PATH")
-        }
+        processInfo["GITLAB_TOKEN"] = "test-token"
+        processInfo["CI_PROJECT_PATH"] = "group/project"
+        processInfo["CI_SERVER_HOST"] = nil
 
         // WHEN & THEN
         XCTAssertThrowsError(
@@ -146,16 +134,13 @@ final class GitCommandSetupServiceTests: XCTestCase {
 
         let service = GitCommandSetupServiceDefault(
             printer: printer,
-            gitCommandExecutable: executable
+            gitCommandExecutable: executable,
+            environmentVariables: makeGitlabEnvironmentVariables()
         )
 
         // Set only project path
-        setenv("CI_PROJECT_PATH", "group/project", 1)
-        unsetenv("CI_SERVER_HOST")
-
-        defer {
-            unsetenv("CI_PROJECT_PATH")
-        }
+        processInfo["CI_PROJECT_PATH"] = "group/project"
+        processInfo["CI_SERVER_HOST"] = nil
 
         // WHEN & THEN
         XCTAssertThrowsError(
@@ -182,18 +167,14 @@ final class GitCommandSetupServiceTests: XCTestCase {
 
         let service = GitCommandSetupServiceDefault(
             printer: printer,
-            gitCommandExecutable: executable
+            gitCommandExecutable: executable,
+            environmentVariables: makeGitlabEnvironmentVariables()
         )
 
         // Set job token and server host
-        setenv("GITLAB_TOKEN", "test-token", 1)
-        setenv("CI_SERVER_HOST", "gitlab.example.com", 1)
-        unsetenv("CI_PROJECT_PATH")
-
-        defer {
-            unsetenv("GITLAB_TOKEN")
-            unsetenv("CI_SERVER_HOST")
-        }
+        processInfo["GITLAB_TOKEN"] = "test-token"
+        processInfo["CI_SERVER_HOST"] = "gitlab.example.com"
+        processInfo["CI_PROJECT_PATH"] = nil
 
         // WHEN & THEN
         XCTAssertThrowsError(
@@ -222,21 +203,16 @@ final class GitCommandSetupServiceTests: XCTestCase {
 
         let service = GitCommandSetupServiceDefault(
             printer: printer,
-            gitCommandExecutable: executable
+            gitCommandExecutable: executable,
+            environmentVariables: makeGitlabEnvironmentVariables()
         )
 
-        setenv("GITLAB_TOKEN", "test-token-123", 1)
-        setenv("CI_SERVER_HOST", "gitlab.example.com", 1)
-        setenv("CI_PROJECT_PATH", "group/project", 1)
-        unsetenv("GIT_AUTHOR_EMAIL")
-        unsetenv("GIT_AUTHOR_NAME")
-        unsetenv("GITLAB_TOKEN_NAME")
-
-        defer {
-            unsetenv("GITLAB_TOKEN")
-            unsetenv("CI_SERVER_HOST")
-            unsetenv("CI_PROJECT_PATH")
-        }
+        processInfo["GITLAB_TOKEN"] = "test-token-123"
+        processInfo["CI_SERVER_HOST"] = "gitlab.example.com"
+        processInfo["CI_PROJECT_PATH"] = "group/project"
+        processInfo["GIT_AUTHOR_EMAIL"] = nil
+        processInfo["GIT_AUTHOR_NAME"] = nil
+        processInfo["GITLAB_TOKEN_NAME"] = nil
 
         // WHEN
         try service.setup(
@@ -274,22 +250,16 @@ final class GitCommandSetupServiceTests: XCTestCase {
 
         let service = GitCommandSetupServiceDefault(
             printer: printer,
-            gitCommandExecutable: executable
+            gitCommandExecutable: executable,
+            environmentVariables: makeGitlabEnvironmentVariables()
         )
 
-        setenv("GITLAB_TOKEN", "my-secret-token", 1)
-        setenv("GITLAB_TOKEN_NAME", "my-custom-bot", 1)
-        setenv("CI_SERVER_HOST", "gitlab.test.com", 1)
-        setenv("CI_PROJECT_PATH", "my-group/my-project", 1)
-        unsetenv("GIT_AUTHOR_EMAIL")
-        unsetenv("GIT_AUTHOR_NAME")
-
-        defer {
-            unsetenv("GITLAB_TOKEN")
-            unsetenv("GITLAB_TOKEN_NAME")
-            unsetenv("CI_SERVER_HOST")
-            unsetenv("CI_PROJECT_PATH")
-        }
+        processInfo["GITLAB_TOKEN"] = "my-secret-token"
+        processInfo["GITLAB_TOKEN_NAME"] = "my-custom-bot"
+        processInfo["CI_SERVER_HOST"] = "gitlab.test.com"
+        processInfo["CI_PROJECT_PATH"] = "my-group/my-project"
+        processInfo["GIT_AUTHOR_EMAIL"] = nil
+        processInfo["GIT_AUTHOR_NAME"] = nil
 
         // WHEN
         try service.setup(
@@ -320,21 +290,16 @@ final class GitCommandSetupServiceTests: XCTestCase {
 
         let service = GitCommandSetupServiceDefault(
             printer: printer,
-            gitCommandExecutable: executable
+            gitCommandExecutable: executable,
+            environmentVariables: makeGitlabEnvironmentVariables()
         )
 
-        setenv("GITLAB_TOKEN", "token-456", 1)
-        setenv("CI_SERVER_HOST", "gitlab.test.com", 1)
-        setenv("CI_PROJECT_PATH", "my-group/my-project", 1)
-        unsetenv("GIT_AUTHOR_EMAIL")
-        unsetenv("GIT_AUTHOR_NAME")
-        unsetenv("GITLAB_TOKEN_NAME")
-
-        defer {
-            unsetenv("GITLAB_TOKEN")
-            unsetenv("CI_SERVER_HOST")
-            unsetenv("CI_PROJECT_PATH")
-        }
+        processInfo["GITLAB_TOKEN"] = "token-456"
+        processInfo["CI_SERVER_HOST"] = "gitlab.test.com"
+        processInfo["CI_PROJECT_PATH"] = "my-group/my-project"
+        processInfo["GIT_AUTHOR_EMAIL"] = nil
+        processInfo["GIT_AUTHOR_NAME"] = nil
+        processInfo["GITLAB_TOKEN_NAME"] = nil
 
         // WHEN
         try service.setup(
@@ -367,19 +332,15 @@ final class GitCommandSetupServiceTests: XCTestCase {
 
         let service = GitCommandSetupServiceDefault(
             printer: printer,
-            gitCommandExecutable: executable
+            gitCommandExecutable: executable,
+            environmentVariables: makeGitlabEnvironmentVariables()
         )
 
-        setenv("CI_SERVER_HOST", "gitlab.example.com", 1)
-        setenv("CI_PROJECT_PATH", "group/project", 1)
-        unsetenv("GIT_AUTHOR_EMAIL")
-        unsetenv("GIT_AUTHOR_NAME")
-        unsetenv("GITLAB_TOKEN")
-
-        defer {
-            unsetenv("CI_SERVER_HOST")
-            unsetenv("CI_PROJECT_PATH")
-        }
+        processInfo["CI_SERVER_HOST"] = "gitlab.example.com"
+        processInfo["CI_PROJECT_PATH"] = "group/project"
+        processInfo["GIT_AUTHOR_EMAIL"] = nil
+        processInfo["GIT_AUTHOR_NAME"] = nil
+        processInfo["GITLAB_TOKEN"] = nil
 
         // WHEN
         try service.setup(
@@ -416,18 +377,14 @@ final class GitCommandSetupServiceTests: XCTestCase {
 
         let service = GitCommandSetupServiceDefault(
             printer: printer,
-            gitCommandExecutable: executable
+            gitCommandExecutable: executable,
+            environmentVariables: makeGitlabEnvironmentVariables()
         )
 
-        setenv("CI_SERVER_HOST", "gitlab.internal.com", 1)
-        setenv("CI_PROJECT_PATH", "team/repo", 1)
-        unsetenv("GIT_AUTHOR_EMAIL")
-        unsetenv("GIT_AUTHOR_NAME")
-
-        defer {
-            unsetenv("CI_SERVER_HOST")
-            unsetenv("CI_PROJECT_PATH")
-        }
+        processInfo["CI_SERVER_HOST"] = "gitlab.internal.com"
+        processInfo["CI_PROJECT_PATH"] = "team/repo"
+        processInfo["GIT_AUTHOR_EMAIL"] = nil
+        processInfo["GIT_AUTHOR_NAME"] = nil
 
         // WHEN
         try service.setup(
@@ -458,22 +415,16 @@ final class GitCommandSetupServiceTests: XCTestCase {
 
         let service = GitCommandSetupServiceDefault(
             printer: printer,
-            gitCommandExecutable: executable
+            gitCommandExecutable: executable,
+            environmentVariables: makeGitlabEnvironmentVariables()
         )
 
-        setenv("GIT_AUTHOR_EMAIL", "test@example.com", 1)
-        setenv("GITLAB_TOKEN", "token", 1)
-        setenv("CI_SERVER_HOST", "gitlab.com", 1)
-        setenv("CI_PROJECT_PATH", "project", 1)
-        unsetenv("GIT_AUTHOR_NAME")
-        unsetenv("GITLAB_TOKEN_NAME")
-
-        defer {
-            unsetenv("GIT_AUTHOR_EMAIL")
-            unsetenv("GITLAB_TOKEN")
-            unsetenv("CI_SERVER_HOST")
-            unsetenv("CI_PROJECT_PATH")
-        }
+        processInfo["GIT_AUTHOR_EMAIL"] = "test@example.com"
+        processInfo["GITLAB_TOKEN"] = "token"
+        processInfo["CI_SERVER_HOST"] = "gitlab.com"
+        processInfo["CI_PROJECT_PATH"] = "project"
+        processInfo["GIT_AUTHOR_NAME"] = nil
+        processInfo["GITLAB_TOKEN_NAME"] = nil
 
         // WHEN
         try service.setup(
@@ -516,22 +467,16 @@ final class GitCommandSetupServiceTests: XCTestCase {
 
         let service = GitCommandSetupServiceDefault(
             printer: printer,
-            gitCommandExecutable: executable
+            gitCommandExecutable: executable,
+            environmentVariables: makeGitlabEnvironmentVariables()
         )
 
-        setenv("GIT_AUTHOR_NAME", "Test User", 1)
-        setenv("GITLAB_TOKEN", "token", 1)
-        setenv("CI_SERVER_HOST", "gitlab.com", 1)
-        setenv("CI_PROJECT_PATH", "project", 1)
-        unsetenv("GIT_AUTHOR_EMAIL")
-        unsetenv("GITLAB_TOKEN_NAME")
-
-        defer {
-            unsetenv("GIT_AUTHOR_NAME")
-            unsetenv("GITLAB_TOKEN")
-            unsetenv("CI_SERVER_HOST")
-            unsetenv("CI_PROJECT_PATH")
-        }
+        processInfo["GIT_AUTHOR_NAME"] = "Test User"
+        processInfo["GITLAB_TOKEN"] = "token"
+        processInfo["CI_SERVER_HOST"] = "gitlab.com"
+        processInfo["CI_PROJECT_PATH"] = "project"
+        processInfo["GIT_AUTHOR_EMAIL"] = nil
+        processInfo["GITLAB_TOKEN_NAME"] = nil
 
         // WHEN
         try service.setup(
@@ -574,23 +519,16 @@ final class GitCommandSetupServiceTests: XCTestCase {
 
         let service = GitCommandSetupServiceDefault(
             printer: printer,
-            gitCommandExecutable: executable
+            gitCommandExecutable: executable,
+            environmentVariables: makeGitlabEnvironmentVariables()
         )
 
-        setenv("GIT_AUTHOR_EMAIL", "dev@example.com", 1)
-        setenv("GIT_AUTHOR_NAME", "Developer Name", 1)
-        setenv("GITLAB_TOKEN", "token", 1)
-        setenv("CI_SERVER_HOST", "gitlab.com", 1)
-        setenv("CI_PROJECT_PATH", "project", 1)
-        unsetenv("GITLAB_TOKEN_NAME")
-
-        defer {
-            unsetenv("GIT_AUTHOR_EMAIL")
-            unsetenv("GIT_AUTHOR_NAME")
-            unsetenv("GITLAB_TOKEN")
-            unsetenv("CI_SERVER_HOST")
-            unsetenv("CI_PROJECT_PATH")
-        }
+        processInfo["GIT_AUTHOR_EMAIL"] = "dev@example.com"
+        processInfo["GIT_AUTHOR_NAME"] = "Developer Name"
+        processInfo["GITLAB_TOKEN"] = "token"
+        processInfo["CI_SERVER_HOST"] = "gitlab.com"
+        processInfo["CI_PROJECT_PATH"] = "project"
+        processInfo["GITLAB_TOKEN_NAME"] = nil
 
         // WHEN
         try service.setup(
@@ -639,23 +577,16 @@ final class GitCommandSetupServiceTests: XCTestCase {
 
         let service = GitCommandSetupServiceDefault(
             printer: printer,
-            gitCommandExecutable: executable
+            gitCommandExecutable: executable,
+            environmentVariables: makeGitlabEnvironmentVariables()
         )
 
-        setenv("GIT_AUTHOR_EMAIL", "test@example.com", 1)
-        setenv("GIT_AUTHOR_NAME", "Test User", 1)
-        setenv("GITLAB_TOKEN", "token", 1)
-        setenv("CI_SERVER_HOST", "gitlab.com", 1)
-        setenv("CI_PROJECT_PATH", "project", 1)
-        unsetenv("GITLAB_TOKEN_NAME")
-
-        defer {
-            unsetenv("GIT_AUTHOR_EMAIL")
-            unsetenv("GIT_AUTHOR_NAME")
-            unsetenv("GITLAB_TOKEN")
-            unsetenv("CI_SERVER_HOST")
-            unsetenv("CI_PROJECT_PATH")
-        }
+        processInfo["GIT_AUTHOR_EMAIL"] = "test@example.com"
+        processInfo["GIT_AUTHOR_NAME"] = "Test User"
+        processInfo["GITLAB_TOKEN"] = "token"
+        processInfo["CI_SERVER_HOST"] = "gitlab.com"
+        processInfo["CI_PROJECT_PATH"] = "project"
+        processInfo["GITLAB_TOKEN_NAME"] = nil
 
         // WHEN
         try service.setup(
@@ -694,23 +625,18 @@ final class GitCommandSetupServiceTests: XCTestCase {
 
         let service = GitCommandSetupServiceDefault(
             printer: printer,
-            gitCommandExecutable: executable
+            gitCommandExecutable: executable,
+            environmentVariables: makeGitlabEnvironmentVariables()
         )
 
         let currentDirectory = try AbsolutePath(validating: "/tmp/test-repo")
 
-        setenv("GITLAB_TOKEN", "token", 1)
-        setenv("CI_SERVER_HOST", "gitlab.com", 1)
-        setenv("CI_PROJECT_PATH", "project", 1)
-        unsetenv("GIT_AUTHOR_EMAIL")
-        unsetenv("GIT_AUTHOR_NAME")
-        unsetenv("GITLAB_TOKEN_NAME")
-
-        defer {
-            unsetenv("GITLAB_TOKEN")
-            unsetenv("CI_SERVER_HOST")
-            unsetenv("CI_PROJECT_PATH")
-        }
+        processInfo["GITLAB_TOKEN"] = "token"
+        processInfo["CI_SERVER_HOST"] = "gitlab.com"
+        processInfo["CI_PROJECT_PATH"] = "project"
+        processInfo["GIT_AUTHOR_EMAIL"] = nil
+        processInfo["GIT_AUTHOR_NAME"] = nil
+        processInfo["GITLAB_TOKEN_NAME"] = nil
 
         // WHEN
         try service.setup(
@@ -741,21 +667,16 @@ final class GitCommandSetupServiceTests: XCTestCase {
 
         let service = GitCommandSetupServiceDefault(
             printer: printer,
-            gitCommandExecutable: executable
+            gitCommandExecutable: executable,
+            environmentVariables: makeGitlabEnvironmentVariables()
         )
 
-        setenv("GITLAB_TOKEN", "token", 1)
-        setenv("CI_SERVER_HOST", "gitlab.com", 1)
-        setenv("CI_PROJECT_PATH", "project", 1)
-        unsetenv("GIT_AUTHOR_EMAIL")
-        unsetenv("GIT_AUTHOR_NAME")
-        unsetenv("GITLAB_TOKEN_NAME")
-
-        defer {
-            unsetenv("GITLAB_TOKEN")
-            unsetenv("CI_SERVER_HOST")
-            unsetenv("CI_PROJECT_PATH")
-        }
+        processInfo["GITLAB_TOKEN"] = "token"
+        processInfo["CI_SERVER_HOST"] = "gitlab.com"
+        processInfo["CI_PROJECT_PATH"] = "project"
+        processInfo["GIT_AUTHOR_EMAIL"] = nil
+        processInfo["GIT_AUTHOR_NAME"] = nil
+        processInfo["GITLAB_TOKEN_NAME"] = nil
 
         // WHEN
         try service.setup(
@@ -792,21 +713,15 @@ final class GitCommandSetupServiceTests: XCTestCase {
 
         let service = GitCommandSetupServiceDefault(
             printer: printer,
-            gitCommandExecutable: executable
+            gitCommandExecutable: executable,
+            environmentVariables: makeGitlabEnvironmentVariables()
         )
 
-        setenv("GIT_AUTHOR_EMAIL", "test@example.com", 1)
-        setenv("GITLAB_TOKEN", "token", 1)
-        setenv("CI_SERVER_HOST", "gitlab.com", 1)
-        setenv("CI_PROJECT_PATH", "project", 1)
-        unsetenv("GITLAB_TOKEN_NAME")
-
-        defer {
-            unsetenv("GIT_AUTHOR_EMAIL")
-            unsetenv("GITLAB_TOKEN")
-            unsetenv("CI_SERVER_HOST")
-            unsetenv("CI_PROJECT_PATH")
-        }
+        processInfo["GIT_AUTHOR_EMAIL"] = "test@example.com"
+        processInfo["GITLAB_TOKEN"] = "token"
+        processInfo["CI_SERVER_HOST"] = "gitlab.com"
+        processInfo["CI_PROJECT_PATH"] = "project"
+        processInfo["GITLAB_TOKEN_NAME"] = nil
 
         // WHEN & THEN
         XCTAssertThrowsError(
@@ -829,21 +744,16 @@ final class GitCommandSetupServiceTests: XCTestCase {
 
         let service = GitCommandSetupServiceDefault(
             printer: printer,
-            gitCommandExecutable: executable
+            gitCommandExecutable: executable,
+            environmentVariables: makeGitlabEnvironmentVariables()
         )
 
-        setenv("GITLAB_TOKEN", "abc-123-def", 1)
-        setenv("CI_SERVER_HOST", "gitlab.internal.company.com", 1)
-        setenv("CI_PROJECT_PATH", "group/subgroup/project-name", 1)
-        unsetenv("GIT_AUTHOR_EMAIL")
-        unsetenv("GIT_AUTHOR_NAME")
-        unsetenv("GITLAB_TOKEN_NAME")
-
-        defer {
-            unsetenv("GITLAB_TOKEN")
-            unsetenv("CI_SERVER_HOST")
-            unsetenv("CI_PROJECT_PATH")
-        }
+        processInfo["GITLAB_TOKEN"] = "abc-123-def"
+        processInfo["CI_SERVER_HOST"] = "gitlab.internal.company.com"
+        processInfo["CI_PROJECT_PATH"] = "group/subgroup/project-name"
+        processInfo["GIT_AUTHOR_EMAIL"] = nil
+        processInfo["GIT_AUTHOR_NAME"] = nil
+        processInfo["GITLAB_TOKEN_NAME"] = nil
 
         // WHEN
         try service.setup(
@@ -872,18 +782,14 @@ final class GitCommandSetupServiceTests: XCTestCase {
 
         let service = GitCommandSetupServiceDefault(
             printer: printer,
-            gitCommandExecutable: executable
+            gitCommandExecutable: executable,
+            environmentVariables: makeGitlabEnvironmentVariables()
         )
 
-        setenv("CI_SERVER_HOST", "gitlab.internal.company.com", 1)
-        setenv("CI_PROJECT_PATH", "group/subgroup/project-name", 1)
-        unsetenv("GIT_AUTHOR_EMAIL")
-        unsetenv("GIT_AUTHOR_NAME")
-
-        defer {
-            unsetenv("CI_SERVER_HOST")
-            unsetenv("CI_PROJECT_PATH")
-        }
+        processInfo["CI_SERVER_HOST"] = "gitlab.internal.company.com"
+        processInfo["CI_PROJECT_PATH"] = "group/subgroup/project-name"
+        processInfo["GIT_AUTHOR_EMAIL"] = nil
+        processInfo["GIT_AUTHOR_NAME"] = nil
 
         // WHEN
         try service.setup(
@@ -912,21 +818,16 @@ final class GitCommandSetupServiceTests: XCTestCase {
 
         let service = GitCommandSetupServiceDefault(
             printer: printer,
-            gitCommandExecutable: executable
+            gitCommandExecutable: executable,
+            environmentVariables: makeGitlabEnvironmentVariables()
         )
 
-        setenv("GITLAB_TOKEN", "token", 1)
-        setenv("CI_SERVER_HOST", "gitlab.com", 1)
-        setenv("CI_PROJECT_PATH", "project", 1)
-        unsetenv("GIT_AUTHOR_EMAIL")
-        unsetenv("GIT_AUTHOR_NAME")
-        unsetenv("GITLAB_TOKEN_NAME")
-
-        defer {
-            unsetenv("GITLAB_TOKEN")
-            unsetenv("CI_SERVER_HOST")
-            unsetenv("CI_PROJECT_PATH")
-        }
+        processInfo["GITLAB_TOKEN"] = "token"
+        processInfo["CI_SERVER_HOST"] = "gitlab.com"
+        processInfo["CI_PROJECT_PATH"] = "project"
+        processInfo["GIT_AUTHOR_EMAIL"] = nil
+        processInfo["GIT_AUTHOR_NAME"] = nil
+        processInfo["GITLAB_TOKEN_NAME"] = nil
 
         // WHEN
         try service.setup(
