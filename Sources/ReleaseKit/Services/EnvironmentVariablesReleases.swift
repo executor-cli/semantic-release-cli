@@ -79,13 +79,18 @@ private struct EnvironmentVariablesReleasesGitlab: EnvironmentVariablesReleases 
 
 extension ReleaseRun {
     static func makeProjectIDUseCase(
-        usingGitProvider provider: GitProvider
+        usingGitProvider provider: GitProvider,
+        processInfoProvider: any ProcessInfoProvider = .default
     ) -> any EnvironmentVariablesReleases {
         switch provider {
         case .github:
-            EnvironmentVariablesReleasesGithub(envionement: .github)
+            EnvironmentVariablesReleasesGithub(
+                envionement: EnvironmentVariablesFactory.makeGithub(processInfoProvider: processInfoProvider)
+            )
         case .gitlab:
-            EnvironmentVariablesReleasesGitlab(envionement: .gitlab)
+            EnvironmentVariablesReleasesGitlab(
+                envionement: EnvironmentVariablesFactory.makeGitlab(processInfoProvider: processInfoProvider)
+            )
         }
     }
 }

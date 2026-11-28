@@ -14,7 +14,7 @@ private final class PrinterSpy: Printer, @unchecked Sendable {
 
 /// Drives the real shell: the point of this type is what the spawned process sees, which a mocked runner
 /// cannot show.
-@Suite("ReleaseCommandExecutorDefault — real shell")
+@Suite("ReleaseCommandExecutorDefault — real shell", .serialized)
 struct ReleaseCommandExecutorTests {
     private let sut = ReleaseCommandExecutorDefault(printer: PrinterSpy())
 
