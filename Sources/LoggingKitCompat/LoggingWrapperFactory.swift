@@ -1,9 +1,9 @@
 import ExecutorCore
 import Foundation
 import LoggerKit
-import Logging
 import LoggerKitStderr
 import LoggerKitSyslog
+import Logging
 
 /// Factory that bootstraps the shared logger and returns a `LoggerWrapper` for the given label.
 public enum LoggingWrapperFactory {

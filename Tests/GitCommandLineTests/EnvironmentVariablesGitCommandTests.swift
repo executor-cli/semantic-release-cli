@@ -111,7 +111,8 @@ final class EnvironmentVariablesGitCommandTests: XCTestCase {
         XCTAssertEqual(sut.jobToken, "gh-token-abc")
     }
 
-    func test_given_github_actions_env_when_makeEnvironmentVariables_then_reads_project_path_from_github_repository() {
+    func test_given_github_actions_env_when_makeEnvironmentVariables_then_reads_project_path_from_github_repository(
+    ) {
         // GIVEN
         setenv("GITHUB_ACTIONS", "true", 1)
         setenv("GITHUB_REPOSITORY", "owner/my-repo", 1)
@@ -123,7 +124,8 @@ final class EnvironmentVariablesGitCommandTests: XCTestCase {
         XCTAssertEqual(sut.projectPath, "owner/my-repo")
     }
 
-    func test_given_github_actions_env_when_makeEnvironmentVariables_then_repository_url_combines_server_and_repo() {
+    func test_given_github_actions_env_when_makeEnvironmentVariables_then_repository_url_combines_server_and_repo(
+    ) {
         // GIVEN
         setenv("GITHUB_ACTIONS", "true", 1)
         setenv("GITHUB_SERVER_URL", "https://github.com", 1)
@@ -367,7 +369,8 @@ final class EnvironmentVariablesGitCommandTests: XCTestCase {
         XCTAssertEqual(sut.gitRequestTitle, "fix: repair thing")
     }
 
-    func test_given_github_actions_with_gitlab_mr_title_when_makeEnvironmentVariables_then_git_request_title_is_nil() {
+    func test_given_github_actions_with_gitlab_mr_title_when_makeEnvironmentVariables_then_git_request_title_is_nil(
+    ) {
         setenv("GITHUB_ACTIONS", "true", 1)
         setenv("CI_MERGE_REQUEST_TITLE", "feat: gitlab only", 1)
 
@@ -376,7 +379,8 @@ final class EnvironmentVariablesGitCommandTests: XCTestCase {
         XCTAssertNil(sut.gitRequestTitle)
     }
 
-    func test_given_gitlab_ci_with_github_pr_title_when_makeEnvironmentVariables_then_git_request_title_is_nil() {
+    func test_given_gitlab_ci_with_github_pr_title_when_makeEnvironmentVariables_then_git_request_title_is_nil(
+    ) {
         setenv("GITLAB_CI", "true", 1)
         setenv("GITHUB_PULL_REQUEST_TITLE", "fix: github only", 1)
 

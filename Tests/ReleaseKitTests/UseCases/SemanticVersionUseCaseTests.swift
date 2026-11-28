@@ -697,7 +697,8 @@ final class SemanticVersionUseCaseTests: XCTestCase {
         XCTAssertEqual(result, .patch)
     }
 
-    func test_given_multiple_commit_types_with_breaking_first_when_determineBumpType_then_returns_major_immediately() {
+    func test_given_multiple_commit_types_with_breaking_first_when_determineBumpType_then_returns_major_immediately(
+    ) {
         // GIVEN
         let useCase = SemanticVersionUseCaseDefault()
         let commits = [
