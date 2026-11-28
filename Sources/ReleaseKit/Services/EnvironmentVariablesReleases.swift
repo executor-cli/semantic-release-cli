@@ -1,4 +1,3 @@
-import CascadeKit
 import Foundation
 import GitProviderNetwork
 import GitProviderNetworkDetection
@@ -16,7 +15,7 @@ protocol EnvironmentVariablesReleases {
     var projectURL: String? { get }
 }
 
-struct EnvironmentVariablesReleasesGithub: EnvironmentVariablesReleases {
+private struct EnvironmentVariablesReleasesGithub: EnvironmentVariablesReleases {
     private let envionement: any GitProviderNetwork.EnvironmentVariables
 
     init(envionement: any GitProviderNetwork.EnvironmentVariables) {
@@ -50,7 +49,7 @@ struct EnvironmentVariablesReleasesGithub: EnvironmentVariablesReleases {
     }
 }
 
-struct EnvironmentVariablesReleasesGitlab: EnvironmentVariablesReleases {
+private struct EnvironmentVariablesReleasesGitlab: EnvironmentVariablesReleases {
     private let envionement: any GitProviderNetwork.EnvironmentVariables
 
     init(envionement: any GitProviderNetwork.EnvironmentVariables) {
@@ -83,7 +82,16 @@ extension ReleaseRun {
         usingGitProvider provider: GitProvider,
         processInfoProvider: any ProcessInfoProvider = .default
     ) -> any EnvironmentVariablesReleases {
-        DependencyValues.current.environmentVariablesReleases(provider, processInfoProvider)
+        switch provider {
+        case .github:
+            EnvironmentVariablesReleasesGithub(
+                envionement: EnvironmentVariablesFactory.makeGithub(processInfoProvider: processInfoProvider)
+            )
+        case .gitlab:
+            EnvironmentVariablesReleasesGitlab(
+                envionement: EnvironmentVariablesFactory.makeGitlab(processInfoProvider: processInfoProvider)
+            )
+        }
     }
 }
 

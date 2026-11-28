@@ -3,14 +3,6 @@ import ExecutorCore
 import Testing
 @testable import GitCommandLine
 
-private struct GitCommandExecutableMockError: Error {}
-
-private struct GitCommandExecutableThrowingMock: GitCommandExecutable {
-    func execute(_ arguments: [String], currentDirectory: AbsolutePath?, verbose: Bool) throws -> String {
-        throw GitCommandExecutableMockError()
-    }
-}
-
 private struct GitCommandExecutableTagMock: GitCommandExecutable {
     func execute(_ arguments: [String], currentDirectory: AbsolutePath?, verbose: Bool) throws -> String {
         "1.2.3\n1.2.2"
@@ -19,25 +11,14 @@ private struct GitCommandExecutableTagMock: GitCommandExecutable {
 
 struct GitCommandLinePluginTests {
     @Test
-    func buildGitService_resolvesThroughCascadeKit() throws {
-        let service = withDependencies {
-            $0.gitService = { _ in
-                GitCommandServiceDefault(
-                    gitCommandExecutable: GitCommandExecutableTagMock(),
-                    gitCommitUseCase: GitCommitUseCaseDefault()
-                )
-            }
+    func gitService_usesTheOverriddenExecutable() throws {
+        let tag = try withDependencies {
+            $0.gitExecutable = GitCommandExecutableTagMock()
         } operation: {
-            GitCommandLine.Factory.buildGitService(executor: GitCommandExecutableThrowingMock())
+            @Dependency(\.gitService) var gitService
+            return try gitService.getLastTag(currentDirectory: nil, verbose: false)
         }
 
-        #expect(try service.getLastTag(currentDirectory: nil, verbose: false) == "1.2.3")
-    }
-
-    @Test
-    func buildGitService_withoutOverride_usesTheGivenExecutor() throws {
-        let service = GitCommandLine.Factory.buildGitService(executor: GitCommandExecutableTagMock())
-
-        #expect(try service.getLastTag(currentDirectory: nil, verbose: false) == "1.2.3")
+        #expect(tag == "1.2.3")
     }
 }

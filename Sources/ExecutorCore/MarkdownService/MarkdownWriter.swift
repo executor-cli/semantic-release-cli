@@ -1,4 +1,3 @@
-import CascadeKit
 import Foundation
 
 public enum MarkdownService: Sendable {
@@ -39,12 +38,6 @@ public enum MarkdownService: Sendable {
             case .star: "*"
             case .list: "-"
             }
-        }
-    }
-
-    public enum Factory {
-        public static func makeDefault() -> any Writer {
-            DependencyValues.current.markdownWriter()
         }
     }
 

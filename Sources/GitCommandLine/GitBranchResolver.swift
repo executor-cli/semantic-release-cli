@@ -1,3 +1,4 @@
+import CascadeKit
 import ExecutorCore
 import Foundation
 
@@ -12,16 +13,8 @@ public protocol GitBranchResolver: Sendable {
 }
 
 struct GitBranchResolverDefault: GitBranchResolver {
-    private let environment: any EnvironmentVariablesGitCommand
-    private let gitCommandExecutable: any GitCommandExecutable
-
-    init(
-        environment: any EnvironmentVariablesGitCommand,
-        gitCommandExecutable: any GitCommandExecutable
-    ) {
-        self.environment = environment
-        self.gitCommandExecutable = gitCommandExecutable
-    }
+    @Dependency(\.environmentVariablesGitCommand) private var environment
+    @Dependency(\.gitExecutable) private var gitCommandExecutable
 
     func currentBranch(currentDirectory: AbsolutePath?, verbose: Bool) -> String {
         if let branch = environment.currentBranch, !branch.isEmpty {

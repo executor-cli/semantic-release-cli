@@ -1,33 +1,30 @@
 import CascadeKit
-import GitCommandLine
 
 struct CheckCIFormatterKey: DependencyKey {
-    static let liveValue: @Sendable () -> any CheckCIRunner.Formatter = { FormatterDefault() }
+    static let liveValue: any CheckCIRunner.Formatter = FormatterDefault()
 }
 
 struct CommitTitleServiceKey: DependencyKey {
-    static let liveValue: @Sendable () -> any CommitTitle.Services = { CommitTitleServiceDefault() }
+    static let liveValue: any CommitTitle.Services = CommitTitleServiceDefault()
 }
 
 struct MergeRequestTitleServiceKey: DependencyKey {
-    static let liveValue: @Sendable (any EnvironmentVariablesGitCommand) -> any MergeRequestTitle.Services = {
-        MergeRequestTitleServiceDefault(environmentVariablesGitCommand: $0)
-    }
+    static let liveValue: any MergeRequestTitle.Services = MergeRequestTitleServiceDefault()
 }
 
 extension DependencyValues {
-    var checkCIFormatter: @Sendable () -> any CheckCIRunner.Formatter {
+    var checkCIFormatter: any CheckCIRunner.Formatter {
         get { self[CheckCIFormatterKey.self] }
         set { self[CheckCIFormatterKey.self] = newValue }
     }
 
-    var commitTitleService: @Sendable () -> any CommitTitle.Services {
+    var commitTitleService: any CommitTitle.Services {
         get { self[CommitTitleServiceKey.self] }
         set { self[CommitTitleServiceKey.self] = newValue }
     }
 
-    var mergeRequestTitleService: @Sendable (any EnvironmentVariablesGitCommand) -> any MergeRequestTitle
-        .Services {
+    /// The service that reads the merge/pull request title from the CI environment.
+    public var mergeRequestTitleService: any MergeRequestTitle.Services {
         get { self[MergeRequestTitleServiceKey.self] }
         set { self[MergeRequestTitleServiceKey.self] = newValue }
     }

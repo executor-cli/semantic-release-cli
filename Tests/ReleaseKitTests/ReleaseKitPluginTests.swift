@@ -1,30 +1,35 @@
 import CascadeKit
+import GitCommandLine
 import Testing
 @testable import ReleaseKit
 
-private struct AccessTokenUseCaseMock: AccessTokenUseCase {
-    let token: String?
+private final class ChangeLogAuthorizedUseCaseSpy: ChangeLogAuthorizedUseCase, @unchecked Sendable {
+    private(set) var receivedTypes: [CommitType] = []
 
-    func getAccessToken() -> String? {
-        token
+    func canAddCommit(type: CommitType) -> Bool {
+        receivedTypes.append(type)
+        return true
     }
 }
 
 struct ReleaseKitPluginTests {
     @Test
-    func makeAccessTokenUseCase_resolvesThroughCascadeKitWithTheCallerValues() {
-        withDependencies {
-            $0.accessTokenUseCase = { accessToken, environmentAccessToken in
-                AccessTokenUseCaseMock(token: "\(accessToken ?? "")-\(environmentAccessToken ?? "")")
-            }
-        } operation: {
-            let sut = ReleaseKitFactory.makeAccessTokenUseCase(
-                accessToken: "explicit",
-                environmentAccessToken: "environment"
-            )
+    func changeLogService_usesTheOverriddenUseCase() throws {
+        let spy = ChangeLogAuthorizedUseCaseSpy()
+        let commit = GitCommit(
+            message: "feat: add",
+            type: .feat,
+            hash: "abc123",
+            shortHash: "abc",
+            date: "2024-01-01"
+        )
 
-            #expect(sut is AccessTokenUseCaseMock)
-            #expect(sut.getAccessToken() == "explicit-environment")
+        _ = try withDependencies {
+            $0.changeLogAuthorizedUseCase = spy
+        } operation: {
+            try ChangeLogServiceDefault().createChangeLog(from: [commit], tag: "1.0.0", previousTag: nil)
         }
+
+        #expect(spy.receivedTypes == [.feat])
     }
 }

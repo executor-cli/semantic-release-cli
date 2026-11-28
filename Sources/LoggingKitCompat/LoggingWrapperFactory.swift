@@ -64,7 +64,8 @@ public enum LoggingWrapperFactory {
             line: line
         )
 
-        return DependencyValues.current.loggerWrapper(AppLoggerDefault.shared)
+        @Dependency(\.loggerWrapper) var loggerWrapper
+        return loggerWrapper
     }
 }
 

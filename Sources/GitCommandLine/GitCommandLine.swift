@@ -25,8 +25,8 @@ public enum GitCommandLineRunner: Sendable {
         currentDirectory: AbsolutePath? = nil,
         verbose: Bool = false
     ) throws -> GitBranchComparison {
-        let executable = GitCommandLine.Factory.buildGitExecutable()
-        let resolver = GitCommandLine.Factory.buildGitBranchResolver(executor: executable)
+        @Dependency(\.gitExecutable) var executable
+        @Dependency(\.gitBranchResolver) var resolver
         let resolvedSource = source ?? resolver.currentBranch(
             currentDirectory: currentDirectory,
             verbose: verbose
@@ -47,7 +47,7 @@ public enum GitCommandLineRunner: Sendable {
             )
         }
 
-        let service = GitCommandLine.Factory.buildGitBranchComparisonService(executor: executable)
+        @Dependency(\.gitBranchComparisonService) var service
         return try service.compare(
             source: resolvedSource,
             target: resolvedTarget,
@@ -84,7 +84,7 @@ public enum GitCommandLineRunner: Sendable {
         currentDirectory: AbsolutePath?,
         verbose: Bool = false
     ) throws -> String {
-        let executable = GitCommandLine.Factory.buildGitExecutable()
+        @Dependency(\.gitExecutable) var executable
         let arguments = [
             "log",
             "-1",
@@ -104,67 +104,6 @@ public enum GitCommandLineRunner: Sendable {
 
 /// Provides Git command-line functionality and factory methods
 public enum GitCommandLine {
-    /// Factory for creating Git-related service instances
-    public enum Factory {
-        /// Creates a default Git command executable
-        /// - Returns: A Git command executable instance
-        public static func buildGitExecutable() -> any GitCommandExecutable {
-            DependencyValues.current.gitExecutable()
-        }
-
-        /// Creates a Git command executable that uses ZSH shell
-        /// - Returns: A Git command executable instance configured for ZSH
-        public static func buildGitExecutableZSH() -> any GitCommandExecutable {
-            DependencyValues.current.gitExecutableZSH()
-        }
-
-        /// Creates a Git commit use case instance
-        /// - Returns: A Git commit use case instance
-        public static func buildGitCommitUseCase() -> any GitCommitUseCase {
-            DependencyValues.current.gitCommitUseCase()
-        }
-
-        /// Creates a Git command service with the specified executor
-        /// - Parameter executor: The Git command executable to use
-        /// - Returns: A Git command service instance
-        public static func buildGitService(executor: any GitCommandExecutable) -> any GitCommandService {
-            DependencyValues.current.gitService(executor)
-        }
-
-        /// Creates a use case that parses `git diff --name-status` lines.
-        /// - Returns: A branch-comparison use case instance.
-        public static func buildGitBranchComparisonUseCase() -> any GitBranchComparisonUseCase {
-            DependencyValues.current.gitBranchComparisonUseCase()
-        }
-
-        /// Creates a service that compares two branches and lists changed files.
-        /// - Parameter executor: The Git command executable to use.
-        /// - Returns: A branch-comparison service instance.
-        public static func buildGitBranchComparisonService(
-            executor: any GitCommandExecutable
-        ) -> any GitBranchComparisonService {
-            DependencyValues.current.gitBranchComparisonService(executor)
-        }
-
-        /// Creates a branch resolver that reads CI environment variables and falls
-        /// back to the local git CLI.
-        /// - Parameter executor: The Git command executable used for the git fallback.
-        /// - Returns: A branch resolver instance.
-        public static func buildGitBranchResolver(executor: any GitCommandExecutable)
-            -> any GitBranchResolver {
-            DependencyValues.current.gitBranchResolver(executor)
-        }
-
-        /// Builds a Git setup service appropriate for the current environment.
-        /// - Parameters:
-        ///   - printer: The printer to use for output.
-        ///   - executor: The Git command executable.
-        /// - Returns: A Git setup service that configures Git for CI or local environments.
-        public static func buildGitSetupService(
-            printer: any Printer,
-            executor: any GitCommandExecutable
-        ) -> any GitCommandSetupService {
-            DependencyValues.current.gitSetupService(printer, executor)
-        }
-    }
+    /// Factory for the git provider's environment variables
+    public enum Factory {}
 }

@@ -1,4 +1,5 @@
 import ArgumentParser
+import CascadeKit
 import CheckCI
 import ExecutorCore
 import GitCommandLine
@@ -51,20 +52,9 @@ struct CheckMergeRequestTitle: AsyncParsableCommand {
     @OptionGroup
     var comment: PullRequestCommentOptions
 
-    private var environmentVariables: any EnvironmentVariablesGitCommand {
-        GitCommandLine.Factory.makeEnvironmentVariables()
-    }
-
     func run() async throws {
         do {
-            let mergeRequestTitleService = MergeRequestTitle.Factory.default(
-                environmentVariablesGitCommand: environmentVariables
-            )
-
-            try CheckCIRunner.checkMergeRequestTitle(
-                verbose: verbose,
-                mergeRequestTitleService: mergeRequestTitleService
-            )
+            try CheckCIRunner.checkMergeRequestTitle(verbose: verbose)
 
             if comment.postComment {
                 await clearComment()
@@ -143,9 +133,8 @@ struct CheckMergeRequestTitle: AsyncParsableCommand {
     .joined(separator: ", ")
 
     private var currentTitle: String? {
-        try? MergeRequestTitle.Factory.default(
-            environmentVariablesGitCommand: environmentVariables
-        ).getMergeRequestTitle()
+        @Dependency(\.mergeRequestTitleService) var mergeRequestTitleService
+        return try? mergeRequestTitleService.getMergeRequestTitle()
     }
 
     /// Builds the comment posted on the merge/pull request: what was checked, why it was rejected and
@@ -158,7 +147,8 @@ struct CheckMergeRequestTitle: AsyncParsableCommand {
         facts.append("**Reason:** \(reason(for: error))")
         facts.append(contentsOf: details(for: error))
 
-        return MarkdownService.Factory.makeDefault()
+        @Dependency(\.markdownWriter) var markdownWriter
+        return markdownWriter
             .makeTitle("Merge request title check failed", type: .title2)
             .makeLineBreak(count: 2)
             .makeList(facts)

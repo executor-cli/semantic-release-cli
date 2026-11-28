@@ -1,3 +1,4 @@
+import CascadeKit
 import ExecutorCore
 import Foundation
 #if canImport(FoundationNetworking)
@@ -43,21 +44,22 @@ public enum ReleaseRun {
             print(manifest)
         }
 
-        let releaseRunner = if dryRun {
-            ReleaseRunnerFactory.buildReleaseRunnerDryRun(
-                manifest: manifest,
-                gitRepositoryURL: configuration.projectURL.absoluteString
-            )
+        @Dependency(\.printer) var printer
+        let changeLogService = ChangeLogServiceWithURL(url: configuration.projectURL.absoluteString)
+        let releaseRunner: any ReleaseRunner = if dryRun {
+            ReleaseRunnerDryRun(manifest: manifest, changeLogService: changeLogService)
         } else {
-            try ReleaseRunnerFactory.buildReleaseRunnerDefault(
+            try ReleaseRunnerDefault(
                 manifest: manifest,
-                gitRepositoryURL: configuration.projectURL,
-                releasesRepository: buildRepositoryAutodetection(
-                    configuration: configuration,
-                    outputFormatter: PrinterFactory.create(),
-                    verbose: verbose
+                changeLogService: changeLogService,
+                releaseAPIService: ReleaseAPIServiceDefault(
+                    releasesRepository: buildRepositoryAutodetection(
+                        configuration: configuration,
+                        outputFormatter: printer,
+                        verbose: verbose
+                    )
                 ),
-                verbose: verbose
+                initialTag: ProcessInfo.processInfo.environment["GIT_INITIAL_TAG"] ?? "1.0.0"
             )
         }
 
@@ -86,12 +88,12 @@ public enum ReleaseRun {
             nil
         }
 
-        let gitlabAPIURLUseCase = ReleaseKitFactory.makeAPIURLUseCase(
+        let gitlabAPIURLUseCase = APIURLUseCaseDefault(
             apiURL: _apiURL,
             environmentAPIValue: envionement.providerURL
         )
 
-        let accessTokenUseCase = ReleaseKitFactory.makeAccessTokenUseCase(
+        let accessTokenUseCase = AccessTokenUseCaseDefault(
             accessToken: releaseParameters.accessToken,
             environmentAccessToken: envionement.accessToken
         )
@@ -106,7 +108,7 @@ public enum ReleaseRun {
             throw ReleaseKitError.projectURLNotFound()
         }
 
-        let projectURLUseCase = ReleaseKitFactory.makeProjectURLUseCase(provider: provider)
+        let projectURLUseCase = ProjectURLUseCaseDefault(provider: provider)
         let projectURLString = projectURLUseCase.resolve(url: rawProjectURLString, projectId: projectId)
         guard let projectURL = URL(string: projectURLString) else {
             throw ReleaseKitError.invalidProjectURL(projectURLString)
@@ -150,7 +152,7 @@ public enum ReleaseRun {
         outputFormatter: any Printer,
         verbose: Bool
     ) throws -> ReleasesRepository {
-        let projectIDUseCase = ReleaseKitFactory.makeProjectIDUseCase(
+        let projectIDUseCase = ProjectIDUseCaseDefault(
             projectID: configuration.projectId,
             environmentProjectID: configuration.projectId
         )

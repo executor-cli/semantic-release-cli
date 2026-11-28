@@ -1,20 +1,22 @@
 import CascadeKit
 
 struct PrinterKey: DependencyKey {
-    static let liveValue: @Sendable () -> any Printer = { ConsolePrinter() }
+    static let liveValue: any Printer = ConsolePrinter()
 }
 
 struct MarkdownWriterKey: DependencyKey {
-    static let liveValue: @Sendable () -> any MarkdownService.Writer = { MarkdownService.WriterDefault() }
+    static let liveValue: any MarkdownService.Writer = MarkdownService.WriterDefault()
 }
 
 extension DependencyValues {
-    var printer: @Sendable () -> any Printer {
+    /// The printer that writes command output. Defaults to the console.
+    public var printer: any Printer {
         get { self[PrinterKey.self] }
         set { self[PrinterKey.self] = newValue }
     }
 
-    var markdownWriter: @Sendable () -> any MarkdownService.Writer {
+    /// An empty markdown writer to start a document from.
+    public var markdownWriter: any MarkdownService.Writer {
         get { self[MarkdownWriterKey.self] }
         set { self[MarkdownWriterKey.self] = newValue }
     }

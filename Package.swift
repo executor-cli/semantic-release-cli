@@ -144,7 +144,6 @@ let package = Package(
         .target(
             name: "PullRequestCommentKit",
             dependencies: [
-                .product(name: "CascadeKit", package: "cascade-kit"),
                 .product(name: "GitProviderModel", package: "swift-git-provider-kit"),
                 .product(name: "GitProviderNetwork", package: "swift-git-provider-kit"),
                 .product(name: "GitProviderNetworkDetection", package: "swift-git-provider-kit"),
@@ -156,10 +155,7 @@ let package = Package(
         ),
         .testTarget(
             name: "PullRequestCommentKitTests",
-            dependencies: [
-                .target(name: "PullRequestCommentKit"),
-                .product(name: "CascadeKit", package: "cascade-kit")
-            ]
+            dependencies: [.target(name: "PullRequestCommentKit")]
         )
     ]
 )

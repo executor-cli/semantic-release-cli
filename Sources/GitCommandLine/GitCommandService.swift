@@ -1,3 +1,4 @@
+import CascadeKit
 import CommandLineKitCompat
 import ExecutorCore
 
@@ -36,13 +37,8 @@ extension GitCommandService {
 }
 
 struct GitCommandServiceDefault: GitCommandService {
-    private let gitCommandExecutable: any GitCommandExecutable
-    private let gitCommitUseCase: any GitCommitUseCase
-
-    init(gitCommandExecutable: any GitCommandExecutable, gitCommitUseCase: any GitCommitUseCase) {
-        self.gitCommandExecutable = gitCommandExecutable
-        self.gitCommitUseCase = gitCommitUseCase
-    }
+    @Dependency(\.gitExecutable) private var gitCommandExecutable
+    @Dependency(\.gitCommitUseCase) private var gitCommitUseCase
 
     func getLastTag(
         currentDirectory: AbsolutePath?,

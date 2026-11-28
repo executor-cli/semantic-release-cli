@@ -1,4 +1,3 @@
-import CascadeKit
 import GitProviderNetworkDetection
 import LoggingKitCompat
 
@@ -40,12 +39,12 @@ public enum PullRequestCommentServiceFactory: Sendable {
             repository: resolved.repository
         )
 
-        return DependencyValues.current.pullRequestCommentService(
-            repository,
-            target ?? environment.targetID,
-            footer,
-            logger,
-            verbose
+        return PullRequestCommentServiceDefault(
+            repository: repository,
+            targetID: target ?? environment.targetID,
+            footer: footer,
+            logger: logger,
+            verbose: verbose
         )
     }
 

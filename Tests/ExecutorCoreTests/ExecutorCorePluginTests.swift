@@ -8,16 +8,18 @@ private struct PrinterMock: Printer {
 
 struct ExecutorCorePluginTests {
     @Test
-    func printerFactory_resolvesThroughCascadeKit() {
+    func printer_resolvesTheOverride() {
         withDependencies {
-            $0.printer = { PrinterMock() }
+            $0.printer = PrinterMock()
         } operation: {
-            #expect(PrinterFactory.create() is PrinterMock)
+            @Dependency(\.printer) var printer
+            #expect(printer is PrinterMock)
         }
     }
 
     @Test
-    func printerFactory_withoutOverride_returnsConsolePrinter() {
-        #expect(PrinterFactory.create() is ConsolePrinter)
+    func printer_withoutOverride_isConsolePrinter() {
+        @Dependency(\.printer) var printer
+        #expect(printer is ConsolePrinter)
     }
 }

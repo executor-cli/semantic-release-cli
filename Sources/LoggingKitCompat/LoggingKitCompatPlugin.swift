@@ -2,13 +2,11 @@ import CascadeKit
 import LoggerKit
 
 struct LoggerWrapperKey: DependencyKey {
-    static let liveValue: @Sendable (any AppLogger) -> any LoggerWrapper = {
-        LoggerWrapperDefault(appLogger: $0)
-    }
+    static let liveValue: any LoggerWrapper = LoggerWrapperDefault(appLogger: AppLoggerDefault.shared)
 }
 
 extension DependencyValues {
-    var loggerWrapper: @Sendable (any AppLogger) -> any LoggerWrapper {
+    var loggerWrapper: any LoggerWrapper {
         get { self[LoggerWrapperKey.self] }
         set { self[LoggerWrapperKey.self] = newValue }
     }

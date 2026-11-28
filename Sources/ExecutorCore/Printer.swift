@@ -1,4 +1,3 @@
-import CascadeKit
 import Foundation
 
 // MARK: - Protocol
@@ -21,16 +20,5 @@ struct ConsolePrinter: Printer {
     /// - Parameter string: The string to print to the console.
     func print(_ string: String) {
         Swift.print(string)
-    }
-}
-
-// MARK: - Factory
-
-/// Factory for creating printer instances.
-public enum PrinterFactory {
-    /// Creates and returns a printer instance.
-    /// - Returns: A printer that outputs to the console by default.
-    public static func create() -> Printer {
-        DependencyValues.current.printer()
     }
 }

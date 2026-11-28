@@ -7,21 +7,11 @@ import GitCommandLine
 /// A namespace containing components for commit title validation.
 public enum CommitTitle: Sendable {
     /// A protocol defining a service capable of retrieving the last Git commit title.
-    public protocol Services {
+    public protocol Services: Sendable {
         func lastCommitTitle(
             currentDirectory: AbsolutePath?,
             verbose: Bool
         ) throws -> String
-    }
-
-    /// A factory providing default implementations of services and formatters used for commit title checking.
-    public enum Factory: Sendable {
-        /// Returns the default implementation of the `CommitTitle.Services` protocol.
-        ///
-        /// - Returns: An instance conforming to `CommitTitle.Services`.
-        public static func defaultService() -> any Services {
-            DependencyValues.current.commitTitleService()
-        }
     }
 }
 
@@ -49,9 +39,6 @@ extension CheckCIRunner {
     /// directory is used.
     ///   - verbose: Enables verbose output of matched groups and error information if `true`. Defaults to
     /// `false`.
-    ///   - service: A custom implementation for retrieving the last commit title. Defaults to the standard
-    /// Git service.
-    ///   - formatter: A custom implementation for formatting output. Defaults to a basic console formatter.
     ///
     /// - Throws:
     ///   - `CheckCIRunnerError.notRespectGitCommitConvention` if the commit title doesn't follow the expected
@@ -59,10 +46,10 @@ extension CheckCIRunner {
     ///   - `CheckCIRunnerError.service` if an unexpected error occurs while fetching the commit title.
     public static func checkCommitTitle(
         currentDirectory: AbsolutePath?,
-        verbose: Bool = false,
-        service: any CommitTitle.Services = CommitTitle.Factory.defaultService(),
-        formatter: any CheckCIRunner.Formatter = CheckCIRunner.Factory.defaultFormatter()
+        verbose: Bool = false
     ) throws {
+        @Dependency(\.commitTitleService) var service
+        @Dependency(\.checkCIFormatter) var formatter
         let regex = try Regex(
             "^(?<emoji>[\\p{Emoji}\\uFE0F\\u200D]+\\s*)?(?<type>build|chore|ci|docs|feat|fix|perf|refactor|revert|style|test)(?<scope>\\([\\w\\d-]*\\)?((?=:\\s)|(?=!:\\s)))?(?<breaking>!)?(?<subject>:\\s.*)?|^(?<merge>Merge [\\w\\d\\h\\-$?]*)|^(?<initial>Initial commit)"
         )

@@ -11,20 +11,16 @@ private struct CommitTitleServicesMock: CommitTitle.Services {
 
 struct CheckCIPluginTests {
     @Test
-    func commitTitleFactory_resolvesThroughCascadeKit() {
-        withDependencies {
-            $0.commitTitleService = { CommitTitleServicesMock() }
-        } operation: {
-            #expect(CommitTitle.Factory.defaultService() is CommitTitleServicesMock)
-        }
-    }
+    func checkCommitTitle_usesTheOverriddenServiceAndFormatter() throws {
+        let formatter = FormatterMock()
 
-    @Test
-    func formatterFactory_resolvesThroughCascadeKit() {
-        withDependencies {
-            $0.checkCIFormatter = { FormatterMock() }
+        try withDependencies {
+            $0.commitTitleService = CommitTitleServicesMock()
+            $0.checkCIFormatter = formatter
         } operation: {
-            #expect(CheckCIRunner.Factory.defaultFormatter() is FormatterMock)
+            try CheckCIRunner.checkCommitTitle(currentDirectory: nil)
         }
+
+        #expect(formatter.successMessageCalled)
     }
 }
