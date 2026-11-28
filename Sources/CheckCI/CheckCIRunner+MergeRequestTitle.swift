@@ -1,3 +1,4 @@
+import CascadeKit
 import CommandLineKitCompat
 import ExecutorCore
 import Foundation
@@ -66,9 +67,7 @@ public enum MergeRequestTitle: Sendable {
         public static func `default`(
             environmentVariablesGitCommand: any EnvironmentVariablesGitCommand
         ) -> any Services {
-            MergeRequestTitleServiceDefault(
-                environmentVariablesGitCommand: environmentVariablesGitCommand
-            )
+            DependencyValues.current.mergeRequestTitleService(environmentVariablesGitCommand)
         }
     }
 }

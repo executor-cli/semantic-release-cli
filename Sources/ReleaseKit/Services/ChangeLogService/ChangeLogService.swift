@@ -1,3 +1,4 @@
+import CascadeKit
 import ExecutorCore
 import Foundation
 import GitCommandLine
@@ -16,10 +17,10 @@ enum ChangeLogServiceFactory {
     /// Creates a default changelog service without URL references
     /// - Returns: A changelog service instance
     static func buildChangeLogService() -> any ChangeLogService {
-        ChangeLogServiceDefault(
-            semanticVersionUseCase: SemanticVersionUseCaseDefault(),
-            markdownWriter: MarkdownService.Factory.makeDefault(),
-            changeLogAuthorizedUseCase: ChangeLogAuthorizedUseCaseDefault()
+        DependencyValues.current.changeLogService(
+            DependencyValues.current.semanticVersionUseCase(),
+            MarkdownService.Factory.makeDefault(),
+            DependencyValues.current.changeLogAuthorizedUseCase()
         )
     }
 
@@ -27,11 +28,11 @@ enum ChangeLogServiceFactory {
     /// - Parameter url: Repository URL to include in changelog
     /// - Returns: A changelog service instance with URL support
     static func buildChangeLogService(url: String) -> any ChangeLogService {
-        ChangeLogServiceWithURL(
-            url: url,
-            semanticVersionUseCase: SemanticVersionUseCaseDefault(),
-            markdownWriter: MarkdownService.Factory.makeDefault(),
-            changeLogAuthorizedUseCase: ChangeLogAuthorizedUseCaseDefault()
+        DependencyValues.current.changeLogServiceWithURL(
+            url,
+            DependencyValues.current.semanticVersionUseCase(),
+            MarkdownService.Factory.makeDefault(),
+            DependencyValues.current.changeLogAuthorizedUseCase()
         )
     }
 

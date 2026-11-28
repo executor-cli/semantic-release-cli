@@ -1,3 +1,4 @@
+import CascadeKit
 import CommandLineKitCompat
 import ExecutorCore
 
@@ -108,35 +109,32 @@ public enum GitCommandLine {
         /// Creates a default Git command executable
         /// - Returns: A Git command executable instance
         public static func buildGitExecutable() -> any GitCommandExecutable {
-            GitCommandExecutableDefault()
+            DependencyValues.current.gitExecutable()
         }
 
         /// Creates a Git command executable that uses ZSH shell
         /// - Returns: A Git command executable instance configured for ZSH
         public static func buildGitExecutableZSH() -> any GitCommandExecutable {
-            GitCommandExecutableZSH()
+            DependencyValues.current.gitExecutableZSH()
         }
 
         /// Creates a Git commit use case instance
         /// - Returns: A Git commit use case instance
         public static func buildGitCommitUseCase() -> any GitCommitUseCase {
-            GitCommitUseCaseDefault()
+            DependencyValues.current.gitCommitUseCase()
         }
 
         /// Creates a Git command service with the specified executor
         /// - Parameter executor: The Git command executable to use
         /// - Returns: A Git command service instance
         public static func buildGitService(executor: any GitCommandExecutable) -> any GitCommandService {
-            GitCommandServiceDefault(
-                gitCommandExecutable: executor,
-                gitCommitUseCase: buildGitCommitUseCase()
-            )
+            DependencyValues.current.gitService(executor)
         }
 
         /// Creates a use case that parses `git diff --name-status` lines.
         /// - Returns: A branch-comparison use case instance.
         public static func buildGitBranchComparisonUseCase() -> any GitBranchComparisonUseCase {
-            GitBranchComparisonUseCaseDefault()
+            DependencyValues.current.gitBranchComparisonUseCase()
         }
 
         /// Creates a service that compares two branches and lists changed files.
@@ -145,10 +143,7 @@ public enum GitCommandLine {
         public static func buildGitBranchComparisonService(
             executor: any GitCommandExecutable
         ) -> any GitBranchComparisonService {
-            GitBranchComparisonServiceDefault(
-                gitCommandExecutable: executor,
-                gitBranchComparisonUseCase: buildGitBranchComparisonUseCase()
-            )
+            DependencyValues.current.gitBranchComparisonService(executor)
         }
 
         /// Creates a branch resolver that reads CI environment variables and falls
@@ -157,10 +152,7 @@ public enum GitCommandLine {
         /// - Returns: A branch resolver instance.
         public static func buildGitBranchResolver(executor: any GitCommandExecutable)
             -> any GitBranchResolver {
-            GitBranchResolverDefault(
-                environment: makeEnvironmentVariables(),
-                gitCommandExecutable: executor
-            )
+            DependencyValues.current.gitBranchResolver(executor)
         }
 
         /// Builds a Git setup service appropriate for the current environment.
@@ -172,11 +164,7 @@ public enum GitCommandLine {
             printer: any Printer,
             executor: any GitCommandExecutable
         ) -> any GitCommandSetupService {
-            GitCommandSetupServiceDefault(
-                printer: printer,
-                gitCommandExecutable: executor,
-                environmentVariables: makeEnvironmentVariables()
-            )
+            DependencyValues.current.gitSetupService(printer, executor)
         }
     }
 }

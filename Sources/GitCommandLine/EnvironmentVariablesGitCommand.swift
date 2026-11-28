@@ -1,3 +1,4 @@
+import CascadeKit
 import ExecutorCore
 import Foundation
 import GitProviderNetwork
@@ -62,7 +63,7 @@ public protocol EnvironmentVariablesGitCommand: Sendable {
     var gitRequestTitle: String? { get }
 }
 
-private struct EnvironmentVariablesGitCommandGithub: EnvironmentVariablesGitCommand {
+struct EnvironmentVariablesGitCommandGithub: EnvironmentVariablesGitCommand {
     private let envionement: any GitProviderNetwork.EnvironmentVariables
 
     init(envionement: any GitProviderNetwork.EnvironmentVariables) {
@@ -132,7 +133,7 @@ private struct EnvironmentVariablesGitCommandGithub: EnvironmentVariablesGitComm
     }
 }
 
-private struct EnvironmentVariablesGitCommandGitlab: EnvironmentVariablesGitCommand {
+struct EnvironmentVariablesGitCommandGitlab: EnvironmentVariablesGitCommand {
     private let envionement: any GitProviderNetwork.EnvironmentVariables
 
     init(envionement: any GitProviderNetwork.EnvironmentVariables) {
@@ -274,11 +275,6 @@ extension GitCommandLine.Factory {
     /// variables implementation. Falls back to GitLab when detection fails.
     public static func makeEnvironmentVariables() -> any EnvironmentVariablesGitCommand {
         let provider = (try? GitProviderDetectionFactory.makeDefault().detectRepositoryProvider()) ?? .gitlab
-        switch provider {
-        case .github:
-            return EnvironmentVariablesGitCommandGithub(envionement: EnvironmentVariablesFactory.makeGithub())
-        case .gitlab:
-            return EnvironmentVariablesGitCommandGitlab(envionement: EnvironmentVariablesFactory.makeGitlab())
-        }
+        return DependencyValues.current.environmentVariablesGitCommand(provider)
     }
 }

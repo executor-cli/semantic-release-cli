@@ -1,3 +1,4 @@
+import CascadeKit
 import CommandLineKitCompat
 import ExecutorCore
 import Foundation
@@ -19,7 +20,7 @@ public enum CommitTitle: Sendable {
         ///
         /// - Returns: An instance conforming to `CommitTitle.Services`.
         public static func defaultService() -> any Services {
-            CommitTitleServiceDefault()
+            DependencyValues.current.commitTitleService()
         }
     }
 }

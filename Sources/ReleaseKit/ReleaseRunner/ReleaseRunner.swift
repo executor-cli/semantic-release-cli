@@ -1,3 +1,4 @@
+import CascadeKit
 import ExecutorCore
 import Foundation
 import GitCommandLine
@@ -47,10 +48,7 @@ enum ReleaseRunnerFactory {
 
         let changeLogService = ChangeLogServiceFactory.make(usingURL: gitRepositoryURL.absoluteString)
 
-        let releaseAPIService = ReleaseAPIServiceDefault(
-            printer: printer,
-            releasesRepository: releasesRepository
-        )
+        let releaseAPIService = DependencyValues.current.releaseAPIService(printer, releasesRepository)
 
         let releaseLocalService = ReleaseChangeLocalServiceFactory.make(
             gitService: gitService,
@@ -60,14 +58,14 @@ enum ReleaseRunnerFactory {
 
         let initialTag = ProcessInfo.processInfo.environment["GIT_INITIAL_TAG"] ?? "1.0.0"
 
-        return ReleaseRunnerDefault(
-            manifest: manifest,
-            gitService: gitService,
-            changeLogService: changeLogService,
-            releaseAPIService: releaseAPIService,
-            releaseLocalService: releaseLocalService,
-            printer: printer,
-            initialTag: initialTag
+        return DependencyValues.current.releaseRunnerDefault(
+            manifest,
+            gitService,
+            changeLogService,
+            releaseAPIService,
+            releaseLocalService,
+            printer,
+            initialTag
         )
     }
 
@@ -83,17 +81,17 @@ enum ReleaseRunnerFactory {
 
         let changeLogService = ChangeLogServiceFactory.make(usingURL: gitRepositoryURL)
 
-        let changeLogTitleUseCase = ChangeLogTitleUseCaseDefault()
+        let changeLogTitleUseCase = DependencyValues.current.changeLogTitleUseCase()
 
-        let semanticVersionUseCase = SemanticVersionUseCaseDefault()
+        let semanticVersionUseCase = DependencyValues.current.semanticVersionUseCase()
 
-        return ReleaseRunnerDryRun(
-            manifest: manifest,
-            gitService: gitService,
-            changeLogService: changeLogService,
-            semanticVersionUseCase: semanticVersionUseCase,
-            changeLogTitleUseCase: changeLogTitleUseCase,
-            printer: printer
+        return DependencyValues.current.releaseRunnerDryRun(
+            manifest,
+            gitService,
+            changeLogService,
+            semanticVersionUseCase,
+            changeLogTitleUseCase,
+            printer
         )
     }
 }

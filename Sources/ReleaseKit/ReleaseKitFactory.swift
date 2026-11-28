@@ -1,3 +1,4 @@
+import CascadeKit
 import CommandLineKitCompat
 import ExecutorCore
 import Foundation
@@ -16,10 +17,7 @@ public enum ReleaseKitFactory: Sendable {
         accessToken: String?,
         environmentAccessToken: String?
     ) -> any AccessTokenUseCase {
-        AccessTokenUseCaseDefault(
-            accessToken: accessToken,
-            environmentAccessToken: environmentAccessToken
-        )
+        DependencyValues.current.accessTokenUseCase(accessToken, environmentAccessToken)
     }
 
     /// Builds a `ProjectIDUseCase` that resolves the project ID from an
@@ -32,10 +30,7 @@ public enum ReleaseKitFactory: Sendable {
         projectID: String?,
         environmentProjectID: String?
     ) -> any ProjectIDUseCase {
-        ProjectIDUseCaseDefault(
-            projectID: projectID,
-            environmentProjectID: environmentProjectID
-        )
+        DependencyValues.current.projectIDUseCase(projectID, environmentProjectID)
     }
 
     /// Builds an `APIURLUseCase` that resolves the API base URL from an
@@ -48,10 +43,7 @@ public enum ReleaseKitFactory: Sendable {
         apiURL: URL?,
         environmentAPIValue: String?
     ) -> any APIURLUseCase {
-        APIURLUseCaseDefault(
-            apiURL: apiURL,
-            environmentAPIValue: environmentAPIValue
-        )
+        DependencyValues.current.apiURLUseCase(apiURL, environmentAPIValue)
     }
 
     /// Builds a `ProjectURLUseCase` that resolves the full repository web URL.
@@ -61,7 +53,7 @@ public enum ReleaseKitFactory: Sendable {
     ///
     /// - Parameter provider: The detected or configured Git provider.
     public static func makeProjectURLUseCase(provider: GitProvider) -> any ProjectURLUseCase {
-        ProjectURLUseCaseDefault(provider: provider)
+        DependencyValues.current.projectURLUseCase(provider)
     }
 
     /// Builds a `ReleaseCommandExecutor` that runs shell scripts via `zsh` or `sh`.
@@ -70,6 +62,6 @@ public enum ReleaseKitFactory: Sendable {
     public static func makeReleaseCommandExecutor(
         printer: any Printer
     ) -> any ReleaseCommandExecutor {
-        ReleaseCommandExecutorDefault(printer: printer)
+        DependencyValues.current.releaseCommandExecutor(printer)
     }
 }

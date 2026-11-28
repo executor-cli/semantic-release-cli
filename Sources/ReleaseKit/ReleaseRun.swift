@@ -86,12 +86,12 @@ public enum ReleaseRun {
             nil
         }
 
-        let gitlabAPIURLUseCase = APIURLUseCaseDefault(
+        let gitlabAPIURLUseCase = ReleaseKitFactory.makeAPIURLUseCase(
             apiURL: _apiURL,
             environmentAPIValue: envionement.providerURL
         )
 
-        let accessTokenUseCase = AccessTokenUseCaseDefault(
+        let accessTokenUseCase = ReleaseKitFactory.makeAccessTokenUseCase(
             accessToken: releaseParameters.accessToken,
             environmentAccessToken: envionement.accessToken
         )
@@ -150,7 +150,7 @@ public enum ReleaseRun {
         outputFormatter: any Printer,
         verbose: Bool
     ) throws -> ReleasesRepository {
-        let projectIDUseCase = ProjectIDUseCaseDefault(
+        let projectIDUseCase = ReleaseKitFactory.makeProjectIDUseCase(
             projectID: configuration.projectId,
             environmentProjectID: configuration.projectId
         )

@@ -1,3 +1,4 @@
+import CascadeKit
 import GitProviderNetwork
 import GitProviderNetworkDetection
 import GitProviderNetworkGithub
@@ -29,16 +30,11 @@ protocol CommentEnvironmentVariables: Sendable {
 
 enum CommentEnvironmentVariablesFactory {
     static func make(provider: GitProvider) -> any CommentEnvironmentVariables {
-        switch provider {
-        case .github:
-            CommentEnvironmentVariablesGithub(environment: .github)
-        case .gitlab:
-            CommentEnvironmentVariablesGitlab(environment: .gitlab)
-        }
+        DependencyValues.current.commentEnvironmentVariables(provider)
     }
 }
 
-private struct CommentEnvironmentVariablesGithub: CommentEnvironmentVariables {
+struct CommentEnvironmentVariablesGithub: CommentEnvironmentVariables {
     private let environment: any EnvironmentVariables
 
     init(environment: any EnvironmentVariables) {
@@ -74,7 +70,7 @@ private struct CommentEnvironmentVariablesGithub: CommentEnvironmentVariables {
     }
 }
 
-private struct CommentEnvironmentVariablesGitlab: CommentEnvironmentVariables {
+struct CommentEnvironmentVariablesGitlab: CommentEnvironmentVariables {
     private let environment: any EnvironmentVariables
 
     init(environment: any EnvironmentVariables) {

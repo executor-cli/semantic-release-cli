@@ -1,3 +1,4 @@
+import CascadeKit
 import CommandLineKitCompat
 import ExecutorCore
 import Foundation
@@ -40,7 +41,7 @@ public enum CheckCIRunner: Sendable {
         ///
         /// - Returns: An instance conforming to `CommitTitle.Formatter`.
         public static func defaultFormatter() -> any Formatter {
-            FormatterDefault()
+            DependencyValues.current.checkCIFormatter()
         }
     }
 }

@@ -1,3 +1,4 @@
+import CascadeKit
 import ExecutorCore
 import Foundation
 import GitCommandLine
@@ -22,18 +23,18 @@ enum ReleaseChangeLocalServiceFactory: Sendable {
         printer: any Printer
     ) -> any ReleaseChangeLocalService {
         let releaseCommandExecutor = ReleaseKitFactory.makeReleaseCommandExecutor(printer: printer)
-        let semanticVersionUseCase = SemanticVersionUseCaseDefault()
-        let changeLogWriter = ChangeLogWriterDefault(fileManager: FileManager.default)
-        let changeLogTitleUseCase = ChangeLogTitleUseCaseDefault()
+        let semanticVersionUseCase = DependencyValues.current.semanticVersionUseCase()
+        let changeLogWriter = DependencyValues.current.changeLogWriter()
+        let changeLogTitleUseCase = DependencyValues.current.changeLogTitleUseCase()
 
-        return ReleaseLocalServiceDefault(
-            gitService: gitService,
-            releaseCommandExecutor: releaseCommandExecutor,
-            semanticVersionUseCase: semanticVersionUseCase,
-            changeLogWriter: changeLogWriter,
-            changeLogTitleUseCase: changeLogTitleUseCase,
-            printer: printer,
-            gitSetupService: gitSetupService
+        return DependencyValues.current.releaseLocalService(
+            gitService,
+            releaseCommandExecutor,
+            semanticVersionUseCase,
+            changeLogWriter,
+            changeLogTitleUseCase,
+            printer,
+            gitSetupService
         )
     }
 }
