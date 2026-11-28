@@ -42,25 +42,21 @@ private final class PrinterMock: Printer, @unchecked Sendable {
 // MARK: - Tests
 
 final class GitCommandSetupServiceTests: XCTestCase {
+    private let envVars = [
+        "GITLAB_CI", "GITHUB_ACTIONS",
+        "GIT_AUTHOR_EMAIL", "GIT_AUTHOR_NAME",
+        "GITLAB_TOKEN", "GITLAB_TOKEN_NAME",
+        "CI_SERVER_HOST", "CI_PROJECT_PATH"
+    ]
+
     override func setUp() {
         super.setUp()
-        // Clean up all environment variables before each test
-        unsetenv("GIT_AUTHOR_EMAIL")
-        unsetenv("GIT_AUTHOR_NAME")
-        unsetenv("GITLAB_TOKEN")
-        unsetenv("GITLAB_TOKEN_NAME")
-        unsetenv("CI_SERVER_HOST")
-        unsetenv("CI_PROJECT_PATH")
+        envVars.forEach { unsetenv($0) }
+        setenv("GITLAB_CI", "true", 1)
     }
 
     override func tearDown() {
-        // Clean up all environment variables after each test
-        unsetenv("GIT_AUTHOR_EMAIL")
-        unsetenv("GIT_AUTHOR_NAME")
-        unsetenv("GITLAB_TOKEN")
-        unsetenv("GITLAB_TOKEN_NAME")
-        unsetenv("CI_SERVER_HOST")
-        unsetenv("CI_PROJECT_PATH")
+        envVars.forEach { unsetenv($0) }
         super.tearDown()
     }
 

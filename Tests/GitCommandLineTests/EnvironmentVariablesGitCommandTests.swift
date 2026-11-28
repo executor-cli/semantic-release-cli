@@ -2,50 +2,26 @@ import XCTest
 @testable import GitCommandLine
 
 final class EnvironmentVariablesGitCommandTests: XCTestCase {
+    private let envVars = [
+        "GITLAB_CI", "GITHUB_ACTIONS",
+        "GIT_AUTHOR_EMAIL", "GIT_AUTHOR_NAME", "GITLAB_TOKEN_NAME", "GIT_INITIAL_TAG",
+        "GITLAB_TOKEN", "CI_JOB_TOKEN", "CI_SERVER_HOST", "CI_PROJECT_PATH",
+        "GITHUB_TOKEN", "GITHUB_SERVER_URL", "GITHUB_REPOSITORY",
+        "CI_DEFAULT_BRANCH", "CI_MERGE_REQUEST_TARGET_BRANCH_NAME",
+        "CI_COMMIT_REF_NAME", "CI_MERGE_REQUEST_SOURCE_BRANCH_NAME",
+        "GITHUB_BASE_REF", "GITHUB_HEAD_REF", "GITHUB_REF_NAME",
+        "CI_MERGE_REQUEST_TITLE", "GITHUB_PULL_REQUEST_TITLE"
+    ]
+
     // MARK: - setUp / tearDown
 
     override func setUp() {
         super.setUp()
-        unsetenv("GITLAB_CI")
-        unsetenv("GITHUB_ACTIONS")
-        unsetenv("GIT_AUTHOR_EMAIL")
-        unsetenv("GIT_AUTHOR_NAME")
-        unsetenv("GITLAB_TOKEN_NAME")
-        unsetenv("GIT_INITIAL_TAG")
-        unsetenv("GITLAB_TOKEN")
-        unsetenv("CI_JOB_TOKEN")
-        unsetenv("CI_SERVER_HOST")
-        unsetenv("CI_PROJECT_PATH")
-        unsetenv("GITHUB_TOKEN")
-        unsetenv("GITHUB_SERVER_URL")
-        unsetenv("GITHUB_REPOSITORY")
-        unsetenv("CI_DEFAULT_BRANCH")
-        unsetenv("CI_MERGE_REQUEST_TARGET_BRANCH_NAME")
-        unsetenv("CI_COMMIT_REF_NAME")
-        unsetenv("CI_MERGE_REQUEST_SOURCE_BRANCH_NAME")
-        unsetenv("GITHUB_BASE_REF")
-        unsetenv("GITHUB_HEAD_REF")
-        unsetenv("GITHUB_REF_NAME")
-        unsetenv("CI_MERGE_REQUEST_TITLE")
-        unsetenv("GITHUB_PULL_REQUEST_TITLE")
+        envVars.forEach { unsetenv($0) }
     }
 
     override func tearDown() {
-        unsetenv("GITLAB_CI")
-        unsetenv("GITHUB_ACTIONS")
-        unsetenv("GIT_AUTHOR_EMAIL")
-        unsetenv("GIT_AUTHOR_NAME")
-        unsetenv("GITLAB_TOKEN_NAME")
-        unsetenv("GIT_INITIAL_TAG")
-        unsetenv("GITLAB_TOKEN")
-        unsetenv("CI_JOB_TOKEN")
-        unsetenv("CI_SERVER_HOST")
-        unsetenv("CI_PROJECT_PATH")
-        unsetenv("GITHUB_TOKEN")
-        unsetenv("GITHUB_SERVER_URL")
-        unsetenv("GITHUB_REPOSITORY")
-        unsetenv("CI_MERGE_REQUEST_TITLE")
-        unsetenv("GITHUB_PULL_REQUEST_TITLE")
+        envVars.forEach { unsetenv($0) }
         super.tearDown()
     }
 
@@ -139,8 +115,20 @@ final class EnvironmentVariablesGitCommandTests: XCTestCase {
     }
 
     func test_given_no_ci_env_when_makeEnvironmentVariables_then_falls_back_to_gitlab() {
-        // GIVEN — no GITLAB_CI or GITHUB_ACTIONS set; also no git remote available in test env
+        // GIVEN — no GITLAB_CI or GITHUB_ACTIONS set; GIT_DIR is an empty dir so remote detection fails
         setenv("CI_SERVER_HOST", "gitlab.fallback.com", 1)
+        let emptyDir = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
+        try? FileManager.default.createDirectory(at: emptyDir, withIntermediateDirectories: true)
+        let previousGitDir = ProcessInfo.processInfo.environment["GIT_DIR"]
+        setenv("GIT_DIR", emptyDir.path, 1)
+        defer {
+            if let previousGitDir {
+                setenv("GIT_DIR", previousGitDir, 1)
+            } else {
+                unsetenv("GIT_DIR")
+            }
+            try? FileManager.default.removeItem(at: emptyDir)
+        }
 
         // WHEN — detection fails → falls back to .gitlab
         let sut = GitCommandLine.Factory.makeEnvironmentVariables()
