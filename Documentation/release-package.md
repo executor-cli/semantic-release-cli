@@ -22,7 +22,7 @@ Create a release for specific package or application
 
 OVERVIEW: Create a release for a Swift package repository.
 
-USAGE: ci-release release package [--provider-url <provider-url>] [--project-id <project-id>] [--access-token <access-token>] [--project-url <project-url>] [--current-directory <current-directory>] [--dry-run] [--write-change-log] [--skip-ci] [--no-skip-ci] [--rebase-on-reject] [--verbose]
+USAGE: semantic-release release package [--provider-url <provider-url>] [--project-id <project-id>] [--access-token <access-token>] [--project-url <project-url>] [--current-directory <current-directory>] [--dry-run] [--write-change-log] [--skip-ci] [--no-skip-ci] [--rebase-on-reject] [--verbose]
 
 OPTIONS:
   --provider-url <provider-url>

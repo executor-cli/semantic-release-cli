@@ -4,7 +4,7 @@ Configure the release pipeline without touching source code.
 
 ## Overview
 
-The release manifest is an optional YAML file that customises how `ci-release release package` behaves.
+The release manifest is an optional YAML file that customises how `semantic-release release package` behaves.
 Place it at the root of your project under the name **`releaserc.yml`**.
 
 When the file is absent or unreadable, all fields fall back to their built-in defaults and the

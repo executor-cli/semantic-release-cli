@@ -2,7 +2,7 @@
 
 ## Overview
 
-The `ci-release release` command creates versioned releases automatically by reading your Git history, computing the next semantic version, generating a changelog, and publishing the release to your Git provider.
+The `semantic-release release` command creates versioned releases automatically by reading your Git history, computing the next semantic version, generating a changelog, and publishing the release to your Git provider.
 
 It supports three operating modes:
 
@@ -64,7 +64,7 @@ If the file is absent or unreadable, built-in defaults are used and the command 
 All flags are optional when the equivalent environment variable is set.
 
 ```
-USAGE: ci-release release package [OPTIONS]
+USAGE: semantic-release release package [OPTIONS]
 
 OPTIONS:
   --provider-url <url>        Git provider API base URL
@@ -102,9 +102,9 @@ You can also override the project ID with `GITLAB_PROJECT_ID` if `CI_PROJECT_ID`
 
 ```yaml
 release:
-  image: <an image with ci-release installed>
+  image: <an image with semantic-release installed>
   script:
-    - ci-release release package --write-change-log
+    - semantic-release release package --write-change-log
   rules:
     - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH
 ```
@@ -116,7 +116,7 @@ The job uses `CI_PROJECT_ID`, `CI_PROJECT_URL`, `CI_API_V4_URL`, and `GITLAB_TOK
 ```yaml
 release:
   script:
-    - ci-release release package
+    - semantic-release release package
         --project-id $MY_PROJECT_ID
         --access-token $MY_TOKEN
         --project-url $MY_PROJECT_URL
@@ -142,7 +142,7 @@ GitHub Actions injects `GITHUB_TOKEN`, `GITHUB_REPOSITORY`, `GITHUB_SERVER_URL`,
 
 ```yaml
 - name: Create release
-  run: ci-release release package --write-change-log
+  run: semantic-release release package --write-change-log
   env:
     GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
 ```
@@ -159,7 +159,7 @@ permissions:
 ```yaml
 - name: Create release
   run: |
-    ci-release release package \
+    semantic-release release package \
       --project-id $GITHUB_REPOSITORY \
       --access-token ${{ secrets.MY_CUSTOM_TOKEN }} \
       --project-url $GITHUB_SERVER_URL/$GITHUB_REPOSITORY \
@@ -180,7 +180,7 @@ export CI_PROJECT_ID="12345678"
 export CI_PROJECT_URL="https://gitlab.com/myorg/myrepo"
 export CI_API_V4_URL="https://gitlab.com/api/v4"
 
-ci-release release package --dry-run --verbose
+semantic-release release package --dry-run --verbose
 ```
 
 ### GitHub repository
@@ -191,7 +191,7 @@ export GITHUB_REPOSITORY="myorg/myrepo"
 export GITHUB_SERVER_URL="https://github.com"
 export GITHUB_API_URL="https://api.github.com"
 
-ci-release release package --dry-run --verbose
+semantic-release release package --dry-run --verbose
 ```
 
 ### Self-hosted instances
@@ -200,14 +200,14 @@ Pass your instance URLs via flags:
 
 ```bash
 # GitLab self-hosted
-ci-release release package \
+semantic-release release package \
   --provider-url https://gitlab.example.com/api/v4 \
   --project-url https://gitlab.example.com/myorg/myrepo \
   --project-id 42 \
   --access-token $GITLAB_TOKEN
 
 # GitHub Enterprise
-ci-release release package \
+semantic-release release package \
   --provider-url https://api.github.example.com \
   --project-url https://github.example.com/myorg/myrepo \
   --project-id myorg/myrepo \
@@ -225,7 +225,7 @@ When the repository has no tags reachable from `HEAD`, the command treats the pr
 If no override is provided, the first release is tagged `1.0.0`.
 
 ```bash
-ci-release release package --dry-run --verbose
+semantic-release release package --dry-run --verbose
 # Output: next version → 1.0.0
 ```
 
@@ -234,7 +234,7 @@ ci-release release package --dry-run --verbose
 Set the `GIT_INITIAL_TAG` environment variable to start from a different version:
 
 ```bash
-GIT_INITIAL_TAG=0.1.0 ci-release release package
+GIT_INITIAL_TAG=0.1.0 semantic-release release package
 ```
 
 This is useful when a project already has a conventional versioning history but no git tags, or when you want to bootstrap at a specific version (e.g. `2.0.0` after a rewrite).
@@ -268,7 +268,7 @@ The command only considers tags **reachable from the current `HEAD`** (ancestors
 Use `--dry-run` to preview what the command would do without pushing any tag, commit, or release:
 
 ```bash
-ci-release release package --dry-run --verbose
+semantic-release release package --dry-run --verbose
 ```
 
 The output shows the computed next version, the generated changelog entries, and any scripts that would run — nothing is written to the remote.
@@ -295,7 +295,7 @@ stacks a second changelog commit on the same stale base, which fails the same wa
 ### Recover automatically
 
 ```bash
-ci-release release package --write-change-log --rebase-on-reject
+semantic-release release package --write-change-log --rebase-on-reject
 ```
 
 ```yaml
