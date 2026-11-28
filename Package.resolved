@@ -1,0 +1,150 @@
+{
+  "originHash" : "bfa7a3ea3f71987fcccfa678ab28d0fe08d70097b3a4c598f6124a9d3456f5f5",
+  "pins" : [
+    {
+      "identity" : "github-rest-api-swift-openapi",
+      "kind" : "remoteSourceControl",
+      "location" : "https://github.com/wei18/github-rest-api-swift-openapi.git",
+      "state" : {
+        "revision" : "68e895c69d1cbda4e3f09091a0697d67357d1d23",
+        "version" : "3.0.17"
+      }
+    },
+    {
+      "identity" : "path",
+      "kind" : "remoteSourceControl",
+      "location" : "https://github.com/tuist/Path",
+      "state" : {
+        "revision" : "7c74ac435e03a927c3a73134c48b61e60221abcb",
+        "version" : "0.3.8"
+      }
+    },
+    {
+      "identity" : "swift-argument-parser",
+      "kind" : "remoteSourceControl",
+      "location" : "https://github.com/apple/swift-argument-parser.git",
+      "state" : {
+        "revision" : "6a52f3251125d74daf04fcbd5e6f08a75d074382",
+        "version" : "1.8.2"
+      }
+    },
+    {
+      "identity" : "swift-collections",
+      "kind" : "remoteSourceControl",
+      "location" : "https://github.com/apple/swift-collections",
+      "state" : {
+        "revision" : "88754449ab766a739610b660e117762115fabc9c",
+        "version" : "1.7.6"
+      }
+    },
+    {
+      "identity" : "swift-command-line-kit",
+      "kind" : "remoteSourceControl",
+      "location" : "https://github.com/amine2233/swift-command-line-kit.git",
+      "state" : {
+        "revision" : "08abca87227e045036e00cb1d8ccd58b8b8aaf82",
+        "version" : "1.1.0"
+      }
+    },
+    {
+      "identity" : "swift-git-provides-network",
+      "kind" : "remoteSourceControl",
+      "location" : "https://github.com/amine2233/swift-git-provides-network",
+      "state" : {
+        "revision" : "9561f0f71d6fd63d9b97dcbd789d18fc266501a1",
+        "version" : "1.0.1"
+      }
+    },
+    {
+      "identity" : "swift-http-types",
+      "kind" : "remoteSourceControl",
+      "location" : "https://github.com/apple/swift-http-types",
+      "state" : {
+        "revision" : "bff4b6903cdc99dda49649dd52f46c11cfd3ed50",
+        "version" : "1.8.0"
+      }
+    },
+    {
+      "identity" : "swift-log",
+      "kind" : "remoteSourceControl",
+      "location" : "https://github.com/apple/swift-log.git",
+      "state" : {
+        "revision" : "c7413d967b97aae67c46452bf7645bdb7b200e8e",
+        "version" : "1.17.2"
+      }
+    },
+    {
+      "identity" : "swift-logger-kit",
+      "kind" : "remoteSourceControl",
+      "location" : "https://github.com/amine2233/swift-logger-kit",
+      "state" : {
+        "revision" : "9c867dd9ca02f585d4657ff936a4a6c33ed501f6",
+        "version" : "1.0.0"
+      }
+    },
+    {
+      "identity" : "swift-networking-middle",
+      "kind" : "remoteSourceControl",
+      "location" : "https://github.com/amine2233/swift-networking-middle",
+      "state" : {
+        "revision" : "d0ab86c0e721e2cfba6c7d1b77c7a5dad3efda83",
+        "version" : "1.0.0"
+      }
+    },
+    {
+      "identity" : "swift-networking-middle-openapi-runtime",
+      "kind" : "remoteSourceControl",
+      "location" : "https://github.com/amine2233/swift-networking-middle-openapi-runtime",
+      "state" : {
+        "revision" : "5777ed4dddd0b693d0f5846a087f1626f61d90ab",
+        "version" : "1.0.0"
+      }
+    },
+    {
+      "identity" : "swift-openapi-runtime",
+      "kind" : "remoteSourceControl",
+      "location" : "https://github.com/apple/swift-openapi-runtime",
+      "state" : {
+        "revision" : "b9ebb3f06f1dac717156a04f0919ad444cbcf8f5",
+        "version" : "1.13.4"
+      }
+    },
+    {
+      "identity" : "swift-openapi-urlsession",
+      "kind" : "remoteSourceControl",
+      "location" : "https://github.com/apple/swift-openapi-urlsession",
+      "state" : {
+        "revision" : "c97e0f0187d95542b4a254f5bb4dc67f43bf73c9",
+        "version" : "1.4.0"
+      }
+    },
+    {
+      "identity" : "texttable",
+      "kind" : "remoteSourceControl",
+      "location" : "https://github.com/ordo-one/TextTable",
+      "state" : {
+        "revision" : "a27a07300cf4ae322e0079ca0a475c5583dd575f",
+        "version" : "0.0.2"
+      }
+    },
+    {
+      "identity" : "validation",
+      "kind" : "remoteSourceControl",
+      "location" : "https://github.com/amine2233/Validation.git",
+      "state" : {
+        "revision" : "3a821072b24198f6459a562bc7f5212185c7ac60",
+        "version" : "0.0.2"
+      }
+    },
+    {
+      "identity" : "yams",
+      "kind" : "remoteSourceControl",
+      "location" : "https://github.com/jpsim/Yams.git",
+      "state" : {
+        "revision" : "51b5127c7fb6ffac106ad6d199aaa33c5024895f",
+        "version" : "6.2.0"
+      }
+    }
+  ],
+  "version" : 3
+}

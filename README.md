@@ -1,0 +1,41 @@
+# ci-release
+
+Check merge/pull request requirements and release Swift package repositories, on GitLab and GitHub.
+
+The `check-ci` and `release` commands were extracted from [executor](https://gitlab.com/intech-consulting-app/shared/executor).
+Command names, options, environment variables and comment markers are unchanged, so a pipeline moves over by
+replacing `executor` with `ci-release`:
+
+```bash
+ci-release check-ci commit-title [<path>]
+ci-release check-ci merge-request-title [--post-comment]
+ci-release check-ci merge-request-changes [--post-comment]
+ci-release release package [--dry-run] [--write-change-log]
+```
+
+## Documentation
+
+- [check-ci](Documentation/check-ci-cli.md)
+- [release package](Documentation/release-package.md)
+- [release setup](Documentation/release-setup.md)
+- [release manifest](Documentation/release-manifest.md)
+
+## Build and test
+
+```bash
+swift build -c release
+swift test
+```
+
+Requires Swift 6.1 and runs on macOS 14+ and Linux. The `gitlab-network` and `logger-kit` dependencies are still
+hosted on GitLab, so resolving needs access to them.
+
+## Modules
+
+| Module | Role |
+|---|---|
+| `CheckCI` | Commit, merge-request title and changed-files checks |
+| `ReleaseKit` | Next version, changelog, release commit and provider release |
+| `GitCommandLine` | Git commands and CI environment variables |
+| `PullRequestCommentKit` | Posts and replaces merge/pull request comments |
+| `ExecutorCore`, `CommandLineKitCompat`, `LoggingKitWrapper` | Copied from executor; shared until they get their own package |
