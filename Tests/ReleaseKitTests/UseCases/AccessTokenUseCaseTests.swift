@@ -7,7 +7,7 @@ struct AccessTokenUseCaseTests {
 
     @Test("explicit non-empty token returned directly")
     func explicitTokenReturned() {
-        let sut = ReleaseKitFactory.makeAccessTokenUseCase(
+        let sut = AccessTokenUseCaseDefault(
             accessToken: "explicit-token",
             environmentAccessToken: nil
         )
@@ -16,7 +16,7 @@ struct AccessTokenUseCaseTests {
 
     @Test("explicit token wins over environment token")
     func explicitTokenWinsOverEnvironment() {
-        let sut = ReleaseKitFactory.makeAccessTokenUseCase(
+        let sut = AccessTokenUseCaseDefault(
             accessToken: "explicit-token",
             environmentAccessToken: "env-token"
         )
@@ -27,7 +27,7 @@ struct AccessTokenUseCaseTests {
 
     @Test("falls back to environment token when explicit is nil")
     func fallbackToEnvironmentTokenWhenExplicitNil() {
-        let sut = ReleaseKitFactory.makeAccessTokenUseCase(
+        let sut = AccessTokenUseCaseDefault(
             accessToken: nil,
             environmentAccessToken: "env-token"
         )
@@ -36,7 +36,7 @@ struct AccessTokenUseCaseTests {
 
     @Test("falls back to environment token when explicit is empty string")
     func fallbackToEnvironmentTokenWhenExplicitEmpty() {
-        let sut = ReleaseKitFactory.makeAccessTokenUseCase(
+        let sut = AccessTokenUseCaseDefault(
             accessToken: "",
             environmentAccessToken: "env-token"
         )
@@ -47,7 +47,7 @@ struct AccessTokenUseCaseTests {
 
     @Test("returns nil when both tokens are nil")
     func returnsNilWhenBothNil() {
-        let sut = ReleaseKitFactory.makeAccessTokenUseCase(
+        let sut = AccessTokenUseCaseDefault(
             accessToken: nil,
             environmentAccessToken: nil
         )
@@ -56,7 +56,7 @@ struct AccessTokenUseCaseTests {
 
     @Test("returns nil when both tokens are empty strings")
     func returnsNilWhenBothEmpty() {
-        let sut = ReleaseKitFactory.makeAccessTokenUseCase(
+        let sut = AccessTokenUseCaseDefault(
             accessToken: "",
             environmentAccessToken: ""
         )
@@ -65,7 +65,7 @@ struct AccessTokenUseCaseTests {
 
     @Test("returns nil when explicit is nil and environment is empty string")
     func returnsNilWhenExplicitNilAndEnvironmentEmpty() {
-        let sut = ReleaseKitFactory.makeAccessTokenUseCase(
+        let sut = AccessTokenUseCaseDefault(
             accessToken: nil,
             environmentAccessToken: ""
         )

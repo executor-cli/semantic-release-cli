@@ -1,3 +1,4 @@
+import CascadeKit
 import CommandLineKitCompat
 import ExecutorCore
 import Foundation
@@ -21,16 +22,8 @@ public protocol GitBranchComparisonService: Sendable {
 }
 
 struct GitBranchComparisonServiceDefault: GitBranchComparisonService {
-    private let gitCommandExecutable: any GitCommandExecutable
-    private let gitBranchComparisonUseCase: any GitBranchComparisonUseCase
-
-    init(
-        gitCommandExecutable: any GitCommandExecutable,
-        gitBranchComparisonUseCase: any GitBranchComparisonUseCase
-    ) {
-        self.gitCommandExecutable = gitCommandExecutable
-        self.gitBranchComparisonUseCase = gitBranchComparisonUseCase
-    }
+    @Dependency(\.gitExecutable) private var gitCommandExecutable
+    @Dependency(\.gitBranchComparisonUseCase) private var gitBranchComparisonUseCase
 
     func compare(
         source: String,

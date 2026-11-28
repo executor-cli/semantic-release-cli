@@ -1,3 +1,4 @@
+import CascadeKit
 import ExecutorCore
 import Foundation
 #if canImport(FoundationNetworking)
@@ -10,28 +11,20 @@ import NetworkingMiddle
 
 struct ReleaseRunnerDryRun: ReleaseRunner {
     private let manifest: Manifest
-    private let gitService: any GitCommandService
+    @Dependency(\.gitService) private var gitService
     private let changeLogService: any ChangeLogService
-    private let semanticVersionUseCase: any SemanticVersionUseCase
-    private let changeLogTitleUseCase: any ChangeLogTitleUseCase
-    private let printer: any Printer
+    @Dependency(\.semanticVersionUseCase) private var semanticVersionUseCase
+    @Dependency(\.changeLogTitleUseCase) private var changeLogTitleUseCase
+    @Dependency(\.printer) private var printer
     private let initialTag: String
 
     init(
         manifest: Manifest,
-        gitService: any GitCommandService,
         changeLogService: any ChangeLogService,
-        semanticVersionUseCase: any SemanticVersionUseCase,
-        changeLogTitleUseCase: any ChangeLogTitleUseCase,
-        printer: any Printer,
         initialTag: String = "1.0.0"
     ) {
         self.manifest = manifest
-        self.gitService = gitService
         self.changeLogService = changeLogService
-        self.semanticVersionUseCase = semanticVersionUseCase
-        self.changeLogTitleUseCase = changeLogTitleUseCase
-        self.printer = printer
         self.initialTag = initialTag
     }
 

@@ -1,4 +1,5 @@
 import ArgumentParser
+import CascadeKit
 import ExecutorCore
 import Foundation
 import GitCommandLine
@@ -92,7 +93,8 @@ private enum ChangesSummaryMarkdown {
     }
 
     static func make(from comparison: GitBranchComparison) -> String {
-        let writer = MarkdownService.Factory.makeDefault()
+        @Dependency(\.markdownWriter) var markdownWriter
+        let writer = markdownWriter
             .makeTitle("Merge request changes", type: .title2)
             .makeLineBreak(count: 1)
             .makeText(

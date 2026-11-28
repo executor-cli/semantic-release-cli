@@ -8,11 +8,7 @@ final class ChangeLogServiceDefaultTests: XCTestCase {
 
     override func setUp() {
         super.setUp()
-        service = ChangeLogServiceDefault(
-            semanticVersionUseCase: SemanticVersionUseCaseDefault(),
-            markdownWriter: MarkdownService.Factory.makeDefault(),
-            changeLogAuthorizedUseCase: ChangeLogAuthorizedUseCaseDefault()
-        )
+        service = ChangeLogServiceDefault()
     }
 
     override func tearDown() {

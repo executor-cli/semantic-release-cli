@@ -7,7 +7,7 @@ struct ProjectIDUseCaseTests {
 
     @Test("explicit non-empty project ID returned directly")
     func explicitProjectIDReturned() {
-        let sut = ReleaseKitFactory.makeProjectIDUseCase(
+        let sut = ProjectIDUseCaseDefault(
             projectID: "explicit-id",
             environmentProjectID: nil
         )
@@ -16,7 +16,7 @@ struct ProjectIDUseCaseTests {
 
     @Test("explicit project ID wins over environment project ID")
     func explicitProjectIDWinsOverEnvironment() {
-        let sut = ReleaseKitFactory.makeProjectIDUseCase(
+        let sut = ProjectIDUseCaseDefault(
             projectID: "explicit-id",
             environmentProjectID: "env-id"
         )
@@ -27,7 +27,7 @@ struct ProjectIDUseCaseTests {
 
     @Test("falls back to environment project ID when explicit is nil")
     func fallbackToEnvironmentIDWhenExplicitNil() {
-        let sut = ReleaseKitFactory.makeProjectIDUseCase(
+        let sut = ProjectIDUseCaseDefault(
             projectID: nil,
             environmentProjectID: "env-id"
         )
@@ -36,7 +36,7 @@ struct ProjectIDUseCaseTests {
 
     @Test("falls back to environment project ID when explicit is empty string")
     func fallbackToEnvironmentIDWhenExplicitEmpty() {
-        let sut = ReleaseKitFactory.makeProjectIDUseCase(
+        let sut = ProjectIDUseCaseDefault(
             projectID: "",
             environmentProjectID: "env-id"
         )
@@ -47,7 +47,7 @@ struct ProjectIDUseCaseTests {
 
     @Test("returns nil when both project IDs are nil")
     func returnsNilWhenBothNil() {
-        let sut = ReleaseKitFactory.makeProjectIDUseCase(
+        let sut = ProjectIDUseCaseDefault(
             projectID: nil,
             environmentProjectID: nil
         )
@@ -56,7 +56,7 @@ struct ProjectIDUseCaseTests {
 
     @Test("returns nil when both project IDs are empty strings")
     func returnsNilWhenBothEmpty() {
-        let sut = ReleaseKitFactory.makeProjectIDUseCase(
+        let sut = ProjectIDUseCaseDefault(
             projectID: "",
             environmentProjectID: ""
         )
@@ -65,7 +65,7 @@ struct ProjectIDUseCaseTests {
 
     @Test("returns nil when explicit is nil and environment is empty string")
     func returnsNilWhenExplicitNilAndEnvironmentEmpty() {
-        let sut = ReleaseKitFactory.makeProjectIDUseCase(
+        let sut = ProjectIDUseCaseDefault(
             projectID: nil,
             environmentProjectID: ""
         )
@@ -76,7 +76,7 @@ struct ProjectIDUseCaseTests {
 
     @Test("numeric project ID string is returned as-is")
     func numericProjectIDReturned() {
-        let sut = ReleaseKitFactory.makeProjectIDUseCase(
+        let sut = ProjectIDUseCaseDefault(
             projectID: "66511609",
             environmentProjectID: nil
         )
@@ -85,7 +85,7 @@ struct ProjectIDUseCaseTests {
 
     @Test("numeric environment project ID returned when explicit absent")
     func numericEnvironmentIDReturnedWhenExplicitAbsent() {
-        let sut = ReleaseKitFactory.makeProjectIDUseCase(
+        let sut = ProjectIDUseCaseDefault(
             projectID: nil,
             environmentProjectID: "66511609"
         )

@@ -1,6 +1,15 @@
 {
-  "originHash" : "5ef78a8f14ff29d952ac55a3d34cfad78bc0712403ab528a543647536ada588c",
+  "originHash" : "0f24b2aabf5333b88edc8c285d1d2c99f56b7b44eb674079d17818c5cef074b3",
   "pins" : [
+    {
+      "identity" : "cascade-kit",
+      "kind" : "remoteSourceControl",
+      "location" : "https://github.com/amine2233/cascade-kit.git",
+      "state" : {
+        "revision" : "4bab19ccdff3ea14551a3e0023391ec2d6b9c8b8",
+        "version" : "1.0.0"
+      }
+    },
     {
       "identity" : "github-rest-api-swift-openapi",
       "kind" : "remoteSourceControl",

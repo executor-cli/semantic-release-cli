@@ -1,21 +1,12 @@
+import CascadeKit
 import ExecutorCore
 import Foundation
 import GitCommandLine
 
 struct ChangeLogServiceDefault: ChangeLogService {
-    private let semanticVersionUseCase: any SemanticVersionUseCase
-    private let markdownWriter: any MarkdownService.Writer
-    private let changeLogAuthorizedUseCase: any ChangeLogAuthorizedUseCase
-
-    init(
-        semanticVersionUseCase: any SemanticVersionUseCase,
-        markdownWriter: any MarkdownService.Writer,
-        changeLogAuthorizedUseCase: any ChangeLogAuthorizedUseCase
-    ) {
-        self.semanticVersionUseCase = semanticVersionUseCase
-        self.markdownWriter = markdownWriter
-        self.changeLogAuthorizedUseCase = changeLogAuthorizedUseCase
-    }
+    @Dependency(\.semanticVersionUseCase) private var semanticVersionUseCase
+    @Dependency(\.markdownWriter) private var markdownWriter
+    @Dependency(\.changeLogAuthorizedUseCase) private var changeLogAuthorizedUseCase
 
     func createNextReleaseTag(from commits: [GitCommit], previous tag: String) throws -> String {
         let version = try semanticVersionUseCase.parseVersion(from: tag)
