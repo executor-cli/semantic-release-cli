@@ -28,3 +28,5 @@ app-*.log
 .completion-output/
 .match-s3-fetch-output/
 .swiftpm
+/factory/jobs/
+/.worktrees/
