@@ -89,8 +89,48 @@ executor release package $dry_run_opt $enable_changelog_opt $enable_verbose_opt 
 '''
 
 [tasks.test]
-description = "Run the test suite (cross-platform)"
-run = "swift test"
+description = "Run the test suite (cross-platform), killed after a fixed time limit"
+run = '''
+#!/usr/bin/env bash
+set -uo pipefail
+LIMIT_MINUTES=10
+# ponytail: macOS has no GNU timeout, so a bash watchdog polls and kills the whole swift test tree.
+# Without it macOS test runners buffer stdout into the pipe, and a killed run loses its last lines.
+export NSUnbufferedIO=YES
+log=$(mktemp)
+kill_tree() {
+    kill -STOP "$1" 2>/dev/null
+    local child
+    for child in $(pgrep -P "$1"); do kill_tree "$child"; done
+    kill -KILL "$1" 2>/dev/null
+}
+(swift test "$@" 2>&1 | tee "$log") &
+pid=$!
+trap 'kill_tree "$pid"; rm -f "$log"; exit 130' INT TERM
+SECONDS=0
+while kill -0 "$pid" 2>/dev/null; do
+    if ((SECONDS >= LIMIT_MINUTES * 60)); then
+        kill_tree "$pid"
+        wait "$pid" 2>/dev/null
+        {
+            echo "swift test timed out after $LIMIT_MINUTES minutes. Tests started but not finished:"
+            # XCTest: "Test Case '-[A b]' started." / Swift Testing: "◇ Test b() started."
+            perl -ne '
+                if (/^Test Case (\x27.+?\x27) started/ || /^\S+ Test (?!case passing|run started)(.+?) started\./) { $s{$1} = $. }
+                elsif (/^Test Case (\x27.+?\x27) (passed|failed|skipped)/ || /^\S+ Test (.+?)(?: with \d+ test cases?)? (passed|failed|skipped)/) { delete $s{$1} }
+                END { print "  $_\n" for sort { $s{$a} <=> $s{$b} } keys %s }
+            ' "$log"
+        } >&2
+        rm -f "$log"
+        exit 124
+    fi
+    sleep 1
+done
+wait "$pid"
+status=$?
+rm -f "$log"
+exit "$status"
+'''
 
 # --- Tasks consumed by amine2233/ci-shared (keep these names stable) ---
 
