@@ -7,8 +7,9 @@ Configure the release pipeline without touching source code.
 The release manifest is an optional YAML file that customises how `semantic-release release package` behaves.
 Place it at the root of your project under the name **`releaserc.yml`**.
 
-When the file is absent or unreadable, all fields fall back to their built-in defaults and the
-command continues normally.
+When the file is absent, all fields fall back to their built-in defaults and the command continues
+normally. A file that exists but cannot be read, parsed or validated stops the command with a
+`manifest_*` error.
 
 ---
 
@@ -269,6 +270,9 @@ present:
 - `default_branch`
 - `default_repository`
 - `tag_format`
+
+Each `git_glob_patterns` entry must be a path relative to the project (no leading `/`), and the
+file must be at most 1 MB.
 
 A malformed or unreadable file causes the command to exit with a `manifest_*` error code.
 See the Troubleshooting section of <doc:release-setup> for the full list of error codes.

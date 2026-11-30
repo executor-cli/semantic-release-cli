@@ -67,6 +67,13 @@ extension Release: Validatable, Reflectable {
         try validations.add(\.defaultBranch, !.empty)
         try validations.add(\.defaultRepository, !.empty)
         try validations.add(\.tagFormat, !.empty)
+        try validations.add(\.gitGlobPatterns, "relative paths") { patterns in
+            if let absolute = patterns?.first(where: { $0.hasPrefix("/") }) {
+                throw BasicValidationError(
+                    "'\(absolute)' is an absolute path; use a path relative to the project"
+                )
+            }
+        }
         return validations
     }
 }
@@ -203,6 +210,6 @@ extension Manifest {
 
     /// The maximum allowed byte size for reading label data.
     static var maxByteSize: Int {
-        1_500
+        1_000_000
     }
 }

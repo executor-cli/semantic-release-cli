@@ -85,4 +85,18 @@ final class AbsolutePathExtensionsTests: XCTestCase {
 
         XCTAssertNotNil(absolutePath)
     }
+
+    func testGlobWithAbsolutePatternReturnsNoMatches() {
+        // GIVEN
+
+        let directory = AbsolutePath.currentWorkingDirectory
+
+        // WHEN
+
+        let paths = directory.glob(pattern: "/CHANGELOG.md")
+
+        // THEN
+
+        XCTAssertEqual(paths, [])
+    }
 }
