@@ -189,7 +189,7 @@ struct CheckMergeRequestTitle: AsyncParsableCommand {
                 "**Allowed types:** \(Self.allowedTypes).",
                 """
                 **Also accepted:** a leading emoji, a `!` breaking-change marker \
-                (`feat(api)!: drop v1`), `Merge …` titles and `Initial commit`.
+                (`feat(api)!: drop v1`), `Merge …` titles, `Revert "…"` titles and `Initial commit`.
                 """
             ]
         case CheckCIRunnerError.notFoundCiMergeRequestTitle:

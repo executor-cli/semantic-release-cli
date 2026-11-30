@@ -16,6 +16,9 @@ public enum CheckCIRunnerError: Error, Equatable, Sendable {
 
 /// A utility responsible for checking CI compliance, such as verifying commit message conventions.
 public enum CheckCIRunner: Sendable {
+    static let titlePattern =
+        "^(?<emoji>[\\p{Emoji}\\uFE0F\\u200D]+\\s*)?(?<type>build|chore|ci|docs|feat|fix|perf|refactor|revert|style|test)(?<scope>\\([\\w\\d-]*\\)?((?=:\\s)|(?=!:\\s)))?(?<breaking>!)?(?<subject>:\\s.+)|^(?<merge>Merge .+)|^(?<revert>Revert \".+\")|^(?<initial>Initial commit)"
+
     /// A protocol defining formatting methods for different message types.
     public protocol Formatter {
         /// Displays an informational message.

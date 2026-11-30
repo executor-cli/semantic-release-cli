@@ -41,6 +41,20 @@ private final class CommitTitleServiceMock: CommitTitle.Services {
 }
 
 final class CommitTitleTests: XCTestCase {
+    private static let acceptedTitles = [
+        "Merge branch 'dev' into main",
+        "Merge pull request #12 from a/b",
+        "Merge remote-tracking branch 'origin/main'",
+        "Revert \"feat: x\"",
+        "fix: x",
+        "feat(scope): x",
+        "feat(api)!: x",
+        "⭐️ feat: x",
+        "Initial commit"
+    ]
+
+    private static let rejectedTitles = ["fix", "feat!"]
+
     func test_given_valid_commit_message_when_check_commit_title_then_return_success() throws {
         // GIVEN
         let serviceMock = CommitTitleServiceMock()
@@ -110,7 +124,7 @@ final class CommitTitleTests: XCTestCase {
         // THEN
         XCTAssertTrue(formatterMock.successMessageCalled)
         XCTAssertTrue(formatterMock.infoMessageCalled)
-        XCTAssertEqual(formatterMock.infoMessageCallsCount, 9)
+        XCTAssertEqual(formatterMock.infoMessageCallsCount, 10)
     }
 
     func test_given_not_valid_commit_message_when_check_commit_title_then_return_failure() throws {
@@ -208,5 +222,36 @@ final class CommitTitleTests: XCTestCase {
         }
         XCTAssertTrue(formatterMock.infoMessageCalled)
         XCTAssertTrue(formatterMock.errorMessageCalled)
+    }
+
+    func test_given_accepted_titles_when_check_commit_title_then_return_success() throws {
+        for title in Self.acceptedTitles {
+            let serviceMock = CommitTitleServiceMock()
+            serviceMock.lastCommitTitleCurrentDirectoryVerboseReturnValue = title
+            let formatterMock = FormatterMock()
+
+            try CheckCIRunner.checkCommitTitle(
+                currentDirectory: nil,
+                service: serviceMock,
+                formatter: formatterMock
+            )
+
+            XCTAssertTrue(formatterMock.successMessageCalled, title)
+        }
+    }
+
+    func test_given_rejected_titles_when_check_commit_title_then_return_failure() {
+        for title in Self.rejectedTitles {
+            let serviceMock = CommitTitleServiceMock()
+            serviceMock.lastCommitTitleCurrentDirectoryVerboseReturnValue = title
+
+            XCTAssertThrowsError(try CheckCIRunner.checkCommitTitle(
+                currentDirectory: nil,
+                service: serviceMock,
+                formatter: FormatterMock()
+            ), title) { error in
+                XCTAssertEqual(error as? CheckCIRunnerError, .notRespectGitCommitConvention, title)
+            }
+        }
     }
 }

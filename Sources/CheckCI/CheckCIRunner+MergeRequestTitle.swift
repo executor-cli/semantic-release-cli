@@ -106,7 +106,7 @@ extension CheckCIRunner {
     /// The supported types include: `build`, `chore`, `ci`, `docs`, `feat`, `fix`, `perf`, `refactor`,
     /// `revert`, `style`, `test`.
     /// An optional emoji at the start of the commit message is also supported.
-    /// It also accepts merge commits (`Merge ...`) and initial commits (`Initial commit`).
+    /// It also accepts git merge (`Merge ...`), revert (`Revert "..."`) and initial commit titles.
     ///
     /// - Parameters:
     ///   - verbose: If `true`, provides detailed logging output through the provided formatter.
@@ -126,9 +126,7 @@ extension CheckCIRunner {
         mergeRequestTitleService: any MergeRequestTitle.Services,
         formatter: any CheckCIRunner.Formatter = CheckCIRunner.Factory.defaultFormatter()
     ) throws {
-        let regex = try Regex(
-            "^(?<emoji>[\\p{Emoji}\\uFE0F\\u200D]+\\s*)?(?<type>build|chore|ci|docs|feat|fix|perf|refactor|revert|style|test)(?<scope>\\([\\w\\d-]*\\)?((?=:\\s)|(?=!:\\s)))?(?<breaking>!)?(?<subject>:\\s.*)?|^(?<merge>Merge [\\w\\d\\h\\-$?]*)|^(?<initial>Initial commit)"
-        )
+        let regex = try Regex(titlePattern)
 
         do {
             let mergeRequestTitle = try mergeRequestTitleService.getMergeRequestTitle()
