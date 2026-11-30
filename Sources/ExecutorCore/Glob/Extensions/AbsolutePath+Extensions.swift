@@ -3,7 +3,9 @@ import Foundation
 
 extension AbsolutePath {
     package func glob(pattern: String) -> [AbsolutePath] {
-        Glob(pattern: appending(try! RelativePath(validating: pattern)).pathString)
+        guard let relativePath = try? RelativePath(validating: pattern) else { return [] }
+
+        return Glob(pattern: appending(relativePath).pathString)
             .paths
             .compactMap { try? AbsolutePath(validating: $0) }
     }

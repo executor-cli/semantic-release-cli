@@ -53,7 +53,8 @@ content:
 | `git_glob_patterns` | _(none)_ | Glob patterns used to limit which changed files are staged. |
 | `skip_ci_label` | `[skip ci]` | Token appended to the release commit when `--skip-ci` is active. Use `[skip actions]` on GitHub to skip only GitHub Actions. |
 
-If the file is absent or unreadable, built-in defaults are used and the command continues normally.
+If the file is absent, built-in defaults are used and the command continues normally. A file that
+exists but cannot be read, parsed or validated stops the command with a `manifest_*` error.
 
 > See <doc:release-manifest> for the full manifest reference.
 

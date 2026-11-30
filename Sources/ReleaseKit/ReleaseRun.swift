@@ -36,7 +36,7 @@ public enum ReleaseRun {
     ) async throws {
         let configuration = try checkParameters(releaseParameters: releaseParameters, detection: detection)
 
-        var manifest = loadManifest(currentDirectory: releaseParameters.projectPath, verbose: verbose)
+        var manifest = try loadManifest(currentDirectory: releaseParameters.projectPath, verbose: verbose)
         manifest.content.rebaseOnReject = (manifest.content.rebaseOnReject ?? false) || rebaseOnReject
 
         if verbose {
@@ -124,25 +124,23 @@ public enum ReleaseRun {
         )
     }
 
-    private static func loadManifest(
+    static func loadManifest(
         currentDirectory: AbsolutePath?,
         fileManager: FileManagerProtocol = FileManager.default,
         verbose: Bool = false
-    ) -> Manifest {
-        guard let manifestPath = currentDirectory?.appending(component: Manifest.fileName) else {
+    ) throws -> Manifest {
+        guard let manifestPath = currentDirectory?.appending(component: Manifest.fileName),
+              fileManager.fileExists(atPath: manifestPath.pathString) else {
             return Manifest(
                 version: 1,
                 content: .default
             )
         }
 
-        if verbose, fileManager.fileExists(atPath: manifestPath.pathString) {
+        if verbose {
             print("\(Manifest.fileName) file found")
         }
-        return (try? Manifest.load(from: manifestPath.pathString)) ?? Manifest(
-            version: 1,
-            content: .default
-        )
+        return try Manifest.load(from: manifestPath.pathString, fileManager: fileManager)
     }
 
     private static func buildRepositoryAutodetection(
