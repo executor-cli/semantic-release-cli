@@ -18,8 +18,9 @@ public struct GitCommitUseCaseDefault: GitCommitUseCase {
     public init() {}
 
     public func extractGitCommit(fromLine csv: String) throws -> GitCommit {
-        let infos = csv.split(separator: ";")
-        guard !infos.isEmpty else { throw GitCommitUseCaseError.emptyCommit }
+        guard !csv.isEmpty else { throw GitCommitUseCaseError.emptyCommit }
+
+        let infos = csv.split(separator: "\u{1f}", omittingEmptySubsequences: false)
         guard let title = infos[safe: 0], !title.isEmpty else { throw GitCommitUseCaseError.emptyTitle }
         guard let hash = infos[safe: 1], !hash.isEmpty else { throw GitCommitUseCaseError.emptyHash }
         guard let shortHash = infos[safe: 2], !shortHash.isEmpty else {
@@ -27,7 +28,7 @@ public struct GitCommitUseCaseDefault: GitCommitUseCase {
         }
         guard let date = infos[safe: 3], !date.isEmpty else { throw GitCommitUseCaseError.emptyDate }
 
-        let commit = parseCommit(String(title))
+        let commit = parseCommit(String(title), body: infos[safe: 4].map(String.init) ?? "")
 
         return GitCommit(
             message: commit.1,
@@ -38,7 +39,7 @@ public struct GitCommitUseCaseDefault: GitCommitUseCase {
         )
     }
 
-    private func parseCommit(_ commit: String) -> (CommitType, String) {
+    private func parseCommit(_ commit: String, body: String) -> (CommitType, String) {
         var cleanedCommit = commit.trimmingCharacters(in: .whitespacesAndNewlines)
 
         if cleanedCommit.hasPrefix("\"") {
@@ -51,8 +52,7 @@ public struct GitCommitUseCaseDefault: GitCommitUseCase {
 
         cleanedCommit = cleanedCommit.removeEmoji()
 
-        if cleanedCommit.lowercased().contains("breaking change") ||
-            cleanedCommit.contains("!:") {
+        if cleanedCommit.prefixMatch(of: /[\w-]+(\([^)]*\))?!:/) != nil || hasBreakingFooter(body) {
             let message = extractMessage(from: cleanedCommit)
             return (.breaking, message)
         }
@@ -66,6 +66,13 @@ public struct GitCommitUseCaseDefault: GitCommitUseCase {
         }
 
         return (.other, cleanedCommit)
+    }
+
+    private func hasBreakingFooter(_ body: String) -> Bool {
+        body.split(separator: "\n").contains { line in
+            let trimmed = line.drop { $0.isWhitespace }
+            return trimmed.hasPrefix("BREAKING CHANGE:") || trimmed.hasPrefix("BREAKING-CHANGE:")
+        }
     }
 
     private func extractMessage(from commit: String) -> String {

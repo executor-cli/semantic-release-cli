@@ -82,10 +82,9 @@ final class GitCommandServiceTests: XCTestCase {
     func test_given_valid_commits_when_getLastCommits_then_returns_parsed_commits() throws {
         // GIVEN
         let mockExecutable = GitCommandExecutableMock()
-        // Use the actual format that git would produce: "message;hash;shortHash;date"
         mockExecutable.executeCurrentDirectoryVerboseReturnValue =
-            "\"feat: Add feature\";abc123def456;abc123d;2024-01-15\n" +
-            "\"fix: Fix bug\";def456abc123;def456a;2024-01-14"
+            "feat: Add feature\u{1f}abc123def456\u{1f}abc123d\u{1f}2024-01-15\u{1f}\u{1e}\n" +
+            "fix: Fix bug\u{1f}def456abc123\u{1f}def456a\u{1f}2024-01-14\u{1f}\u{1e}"
         let useCase = GitCommitUseCaseDefault()
         let service = GitCommandServiceDefault(
             gitCommandExecutable: mockExecutable,
@@ -105,6 +104,34 @@ final class GitCommandServiceTests: XCTestCase {
 
         XCTAssertEqual(result[1].message, "Fix bug")
         XCTAssertEqual(result[1].type, .fix)
+        XCTAssertEqual(result[1].hash, "def456abc123")
+        XCTAssertEqual(result[1].shortHash, "def456a")
+        XCTAssertEqual(result[1].date, "2024-01-14")
+    }
+
+    func test_given_multiline_body_and_semicolon_subject_when_getLastCommits_then_parses_both_records(
+    ) throws {
+        // GIVEN
+        let mockExecutable = GitCommandExecutableMock()
+        mockExecutable.executeCurrentDirectoryVerboseReturnValue =
+            "feat: x\u{1f}abc123def456\u{1f}abc123d\u{1f}2024-01-15\u{1f}Line one\n\nBREAKING CHANGE: y\n\u{1e}\n" +
+            "feat: add a; b\u{1f}def456abc123\u{1f}def456a\u{1f}2024-01-14\u{1f}\u{1e}"
+        let useCase = GitCommitUseCaseDefault()
+        let service = GitCommandServiceDefault(
+            gitCommandExecutable: mockExecutable,
+            gitCommitUseCase: useCase
+        )
+
+        // WHEN
+        let result = try service.getLastCommits(from: "v1.0.0", currentDirectory: nil, verbose: false)
+
+        // THEN
+        XCTAssertEqual(result.count, 2)
+        XCTAssertEqual(result[0].type, .breaking)
+        XCTAssertEqual(result[0].message, "x")
+        XCTAssertEqual(result[0].hash, "abc123def456")
+        XCTAssertEqual(result[1].type, .feat)
+        XCTAssertEqual(result[1].message, "add a; b")
         XCTAssertEqual(result[1].hash, "def456abc123")
         XCTAssertEqual(result[1].shortHash, "def456a")
         XCTAssertEqual(result[1].date, "2024-01-14")
@@ -143,7 +170,7 @@ final class GitCommandServiceTests: XCTestCase {
         // THEN
         XCTAssertEqual(
             mockExecutable.executeCurrentDirectoryVerboseReceivedArguments?.arguments,
-            ["log", "v2.0.0..HEAD", "--pretty=format:\"%s;%H;%h;%ad\"", "--date=short"]
+            ["log", "v2.0.0..HEAD", "--pretty=format:%s%x1f%H%x1f%h%x1f%ad%x1f%b%x1e", "--date=short"]
         )
     }
 
@@ -609,7 +636,7 @@ final class GitCommandServiceTests: XCTestCase {
         // THEN
         XCTAssertEqual(
             mockExecutable.executeCurrentDirectoryVerboseReceivedArguments?.arguments,
-            ["log", "HEAD", "--pretty=format:\"%s;%H;%h;%ad\"", "--date=short"]
+            ["log", "HEAD", "--pretty=format:%s%x1f%H%x1f%h%x1f%ad%x1f%b%x1e", "--date=short"]
         )
     }
 

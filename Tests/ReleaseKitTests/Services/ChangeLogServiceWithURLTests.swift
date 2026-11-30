@@ -28,8 +28,9 @@ final class ChangeLogServiceWithURLTests: XCTestCase {
     private func makeCommits(_ titles: [String]) -> [GitCommit] {
         let useCase = GitCommitUseCaseDefault()
         return titles.compactMap { title in
-            // Create a fake git log line in the expected format: "title;hash;shortHash;date"
-            let fakeLine = "\(title);abc123def456;abc123d;2024-01-01"
+            let parts = title.split(separator: "\n", maxSplits: 1, omittingEmptySubsequences: false)
+            let body = parts.count > 1 ? parts[1] : ""
+            let fakeLine = "\(parts[0])\u{1f}abc123def456\u{1f}abc123d\u{1f}2024-01-01\u{1f}\(body)"
             return try? useCase.extractGitCommit(fromLine: fakeLine)
         }
     }
@@ -435,7 +436,7 @@ final class ChangeLogServiceWithURLTests: XCTestCase {
         }
     }
 
-    func test_given_mixed_case_breaking_change_when_createChangeLog_then_detects_it() throws {
+    func test_given_lowercase_breaking_change_footer_when_createChangeLog_then_ignores_it() throws {
         // GIVEN
         let commits = makeCommits([
             "feat: add feature\n\nbreaking change: removed old API"
@@ -446,7 +447,7 @@ final class ChangeLogServiceWithURLTests: XCTestCase {
         let result = try service.createChangeLog(from: commits, tag: tag, previousTag: "1.0.0")
 
         // THEN
-        XCTAssertTrue(result.contains("## Breaking Changes"))
+        XCTAssertFalse(result.contains("## Breaking Changes"))
     }
 
     func test_given_complex_real_world_commits_when_createChangeLog_then_formats_correctly() throws {

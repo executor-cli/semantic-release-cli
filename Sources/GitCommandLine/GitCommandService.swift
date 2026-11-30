@@ -72,7 +72,7 @@ struct GitCommandServiceDefault: GitCommandService {
         verbose: Bool
     ) throws -> [GitCommit] {
         let range = tag.map { "\($0)..HEAD" } ?? "HEAD"
-        let arguments = ["log", range, "--pretty=format:\"%s;%H;%h;%ad\"", "--date=short"]
+        let arguments = ["log", range, "--pretty=format:%s%x1f%H%x1f%h%x1f%ad%x1f%b%x1e", "--date=short"]
         let result = try gitCommandExecutable.execute(
             arguments,
             currentDirectory: currentDirectory,
@@ -85,8 +85,10 @@ struct GitCommandServiceDefault: GitCommandService {
                 print(result)
             }
         }
-        return result.split(separator: "\n")
-            .compactMap { try? gitCommitUseCase.extractGitCommit(fromLine: String($0)) }
+        return result.split(separator: "\u{1e}")
+            .map { $0.trimmingCharacters(in: .whitespacesAndNewlines) }
+            .filter { !$0.isEmpty }
+            .compactMap { try? gitCommitUseCase.extractGitCommit(fromLine: $0) }
     }
 
     func getHEADRef(
