@@ -18,7 +18,7 @@ The command reads commits since the last tag and bumps the version following [Co
 
 | Commit type | Version bump |
 |---|---|
-| `feat!:` / `BREAKING CHANGE` | Major (`1.0.0 → 2.0.0`) |
+| `feat!:` / `feat(scope)!:` / `BREAKING CHANGE:` footer in the commit body | Major (`1.0.0 → 2.0.0`) |
 | `feat:` | Minor (`1.0.0 → 1.1.0`) |
 | `fix:` / `perf:` / `revert:` | Patch (`1.0.0 → 1.0.1`) |
 | `chore:` / `docs:` / `ci:` / `style:` / `test:` | No bump (skipped) |
