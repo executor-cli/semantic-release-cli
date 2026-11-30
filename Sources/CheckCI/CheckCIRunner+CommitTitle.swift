@@ -62,9 +62,7 @@ extension CheckCIRunner {
         service: any CommitTitle.Services = CommitTitle.Factory.defaultService(),
         formatter: any CheckCIRunner.Formatter = CheckCIRunner.Factory.defaultFormatter()
     ) throws {
-        let regex = try Regex(
-            "^(?<emoji>[\\p{Emoji}\\uFE0F\\u200D]+\\s*)?(?<type>build|chore|ci|docs|feat|fix|perf|refactor|revert|style|test)(?<scope>\\([\\w\\d-]*\\)?((?=:\\s)|(?=!:\\s)))?(?<breaking>!)?(?<subject>:\\s.*)?|^(?<merge>Merge [\\w\\d\\h\\-$?]*)|^(?<initial>Initial commit)"
-        )
+        let regex = try Regex(titlePattern)
 
         do {
             let commitTitle = try service.lastCommitTitle(

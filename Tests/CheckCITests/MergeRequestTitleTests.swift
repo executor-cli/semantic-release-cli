@@ -73,6 +73,20 @@ private final class MergeRequestTitleMock: MergeRequestTitle.Services, @unchecke
 }
 
 final class MergeRequestTitleTests: XCTestCase {
+    private static let acceptedTitles = [
+        "Merge branch 'dev' into main",
+        "Merge pull request #12 from a/b",
+        "Merge remote-tracking branch 'origin/main'",
+        "Revert \"feat: x\"",
+        "fix: x",
+        "feat(scope): x",
+        "feat(api)!: x",
+        "⭐️ feat: x",
+        "Initial commit"
+    ]
+
+    private static let rejectedTitles = ["fix", "feat!"]
+
     func test_given_valid_commit_message_when_merge_request_title_then_return_success() throws {
         // GIVEN
         let serviceMock = MergeRequestTitleMock()
@@ -137,7 +151,7 @@ final class MergeRequestTitleTests: XCTestCase {
         // THEN
         XCTAssertTrue(formatterMock.successMessageCalled)
         XCTAssertTrue(formatterMock.infoMessageCalled)
-        XCTAssertEqual(formatterMock.infoMessageCallsCount, 9)
+        XCTAssertEqual(formatterMock.infoMessageCallsCount, 10)
     }
 
     func test_given_not_valid_commit_message_when_merge_request_title_then_return_failure() throws {
@@ -311,5 +325,34 @@ final class MergeRequestTitleTests: XCTestCase {
 
         // THEN
         XCTAssertTrue(formatterMock.successMessageCalled)
+    }
+
+    func test_given_accepted_titles_when_merge_request_title_then_return_success() throws {
+        for title in Self.acceptedTitles {
+            let serviceMock = MergeRequestTitleMock()
+            serviceMock.stubbedGetMergeRequestTitleResult = title
+            let formatterMock = FormatterMock()
+
+            try CheckCIRunner.checkMergeRequestTitle(
+                mergeRequestTitleService: serviceMock,
+                formatter: formatterMock
+            )
+
+            XCTAssertTrue(formatterMock.successMessageCalled, title)
+        }
+    }
+
+    func test_given_rejected_titles_when_merge_request_title_then_return_failure() {
+        for title in Self.rejectedTitles {
+            let serviceMock = MergeRequestTitleMock()
+            serviceMock.stubbedGetMergeRequestTitleResult = title
+
+            XCTAssertThrowsError(try CheckCIRunner.checkMergeRequestTitle(
+                mergeRequestTitleService: serviceMock,
+                formatter: FormatterMock()
+            ), title) { error in
+                XCTAssertEqual(error as? CheckCIRunnerError, .notRespectGitCommitConvention, title)
+            }
+        }
     }
 }
