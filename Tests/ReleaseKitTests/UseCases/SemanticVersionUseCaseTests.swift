@@ -241,7 +241,8 @@ final class SemanticVersionUseCaseTests: XCTestCase {
 
     // MARK: - determineBumpType Tests - Breaking Changes
 
-    func test_given_commit_with_breaking_change_in_message_when_determineBumpType_then_returns_major() {
+    func test_given_breaking_change_text_in_feat_message_when_determineBumpType_then_ignores_text_and_returns_minor(
+    ) {
         // GIVEN
         let useCase = SemanticVersionUseCaseDefault()
         let commits = [
@@ -258,10 +259,11 @@ final class SemanticVersionUseCaseTests: XCTestCase {
         let result = useCase.determineBumpType(from: commits)
 
         // THEN
-        XCTAssertEqual(result, .major)
+        XCTAssertEqual(result, .minor)
     }
 
-    func test_given_commit_with_uppercase_breaking_change_when_determineBumpType_then_returns_major() {
+    func test_given_uppercase_breaking_change_text_in_feat_message_when_determineBumpType_then_ignores_text_and_returns_minor(
+    ) {
         // GIVEN
         let useCase = SemanticVersionUseCaseDefault()
         let commits = [
@@ -278,10 +280,11 @@ final class SemanticVersionUseCaseTests: XCTestCase {
         let result = useCase.determineBumpType(from: commits)
 
         // THEN
-        XCTAssertEqual(result, .major)
+        XCTAssertEqual(result, .minor)
     }
 
-    func test_given_commit_with_mixed_case_breaking_change_when_determineBumpType_then_returns_major() {
+    func test_given_breaking_change_text_in_refactor_message_when_determineBumpType_then_ignores_text_and_returns_nil(
+    ) {
         // GIVEN
         let useCase = SemanticVersionUseCaseDefault()
         let commits = [
@@ -298,10 +301,11 @@ final class SemanticVersionUseCaseTests: XCTestCase {
         let result = useCase.determineBumpType(from: commits)
 
         // THEN
-        XCTAssertEqual(result, .major)
+        XCTAssertNil(result)
     }
 
-    func test_given_multiple_commits_with_breaking_change_when_determineBumpType_then_returns_major() {
+    func test_given_breaking_change_text_in_fix_message_with_feat_when_determineBumpType_then_ignores_text_and_returns_minor(
+    ) {
         // GIVEN
         let useCase = SemanticVersionUseCaseDefault()
         let commits = [
@@ -325,7 +329,7 @@ final class SemanticVersionUseCaseTests: XCTestCase {
         let result = useCase.determineBumpType(from: commits)
 
         // THEN
-        XCTAssertEqual(result, .major)
+        XCTAssertEqual(result, .minor)
     }
 
     // MARK: - determineBumpType Tests - Feature Commits
@@ -616,7 +620,8 @@ final class SemanticVersionUseCaseTests: XCTestCase {
 
     // MARK: - determineBumpType Tests - Priority and Mixed Scenarios
 
-    func test_given_breaking_and_feat_commits_when_determineBumpType_then_returns_major() {
+    func test_given_breaking_change_text_in_fix_and_feat_commits_when_determineBumpType_then_ignores_text_and_returns_minor(
+    ) {
         // GIVEN
         let useCase = SemanticVersionUseCaseDefault()
         let commits = [
@@ -640,7 +645,7 @@ final class SemanticVersionUseCaseTests: XCTestCase {
         let result = useCase.determineBumpType(from: commits)
 
         // THEN
-        XCTAssertEqual(result, .major)
+        XCTAssertEqual(result, .minor)
     }
 
     func test_given_feat_and_fix_commits_when_determineBumpType_then_returns_minor() {
@@ -697,7 +702,7 @@ final class SemanticVersionUseCaseTests: XCTestCase {
         XCTAssertEqual(result, .patch)
     }
 
-    func test_given_multiple_commit_types_with_breaking_first_when_determineBumpType_then_returns_major_immediately(
+    func test_given_breaking_change_text_in_first_feat_message_when_determineBumpType_then_ignores_text_and_returns_minor(
     ) {
         // GIVEN
         let useCase = SemanticVersionUseCaseDefault()
@@ -729,10 +734,11 @@ final class SemanticVersionUseCaseTests: XCTestCase {
         let result = useCase.determineBumpType(from: commits)
 
         // THEN
-        XCTAssertEqual(result, .major)
+        XCTAssertEqual(result, .minor)
     }
 
-    func test_given_breaking_change_at_end_when_determineBumpType_then_returns_major() {
+    func test_given_breaking_change_text_in_last_chore_message_when_determineBumpType_then_ignores_text_and_returns_minor(
+    ) {
         // GIVEN
         let useCase = SemanticVersionUseCaseDefault()
         let commits = [
@@ -763,7 +769,7 @@ final class SemanticVersionUseCaseTests: XCTestCase {
         let result = useCase.determineBumpType(from: commits)
 
         // THEN
-        XCTAssertEqual(result, .major)
+        XCTAssertEqual(result, .minor)
     }
 
     func test_given_only_non_version_bump_commits_when_determineBumpType_then_returns_nil() {

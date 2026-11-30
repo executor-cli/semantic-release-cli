@@ -32,7 +32,7 @@ struct SemanticVersionUseCaseDefault: SemanticVersionUseCase {
         var hasPatch = false
 
         for commit in commits {
-            if commit.message.lowercased().contains("breaking change") || commit.type == .breaking {
+            if commit.type == .breaking {
                 hasBreaking = true
                 break
             }
