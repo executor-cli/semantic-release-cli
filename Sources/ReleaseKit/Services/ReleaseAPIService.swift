@@ -1,3 +1,4 @@
+import CascadeKit
 import Foundation
 #if canImport(FoundationNetworking)
 import FoundationNetworking
@@ -19,14 +20,10 @@ protocol ReleaseAPIService: Sendable {
 }
 
 struct ReleaseAPIServiceDefault: ReleaseAPIService {
-    private let printer: any Printer
+    @Dependency(\.printer) private var printer
     private let releasesRepository: any ReleasesRepository
 
-    init(
-        printer: any Printer,
-        releasesRepository: any ReleasesRepository
-    ) {
-        self.printer = printer
+    init(releasesRepository: any ReleasesRepository) {
         self.releasesRepository = releasesRepository
     }
 

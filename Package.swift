@@ -20,12 +20,14 @@ let package = Package(
         .package(url: "https://github.com/amine2233/swift-logger-kit.git", from: "1.0.0"),
         .package(url: "https://github.com/jpsim/Yams.git", from: "6.0.2"),
         .package(url: "https://github.com/amine2233/Validation.git", from: "0.0.2"),
-        .package(url: "https://github.com/ordo-one/TextTable", from: "0.0.2")
+        .package(url: "https://github.com/ordo-one/TextTable", from: "0.0.2"),
+        .package(url: "https://github.com/amine2233/cascade-kit.git", exact: "1.0.0")
     ],
     targets: [
         .executableTarget(
             name: "SemanticReleaseCLI",
             dependencies: [
+                .product(name: "CascadeKit", package: "cascade-kit"),
                 .product(name: "ArgumentParser", package: "swift-argument-parser"),
                 .target(name: "CheckCI"),
                 .target(name: "CommandLineKitCompat"),
@@ -53,6 +55,7 @@ let package = Package(
         .target(
             name: "ExecutorCore",
             dependencies: [
+                .product(name: "CascadeKit", package: "cascade-kit"),
                 .product(name: "Path", package: "Path")
             ],
             swiftSettings: [
@@ -61,7 +64,10 @@ let package = Package(
         ),
         .testTarget(
             name: "ExecutorCoreTests",
-            dependencies: [.target(name: "ExecutorCore")],
+            dependencies: [
+                .target(name: "ExecutorCore"),
+                .product(name: "CascadeKit", package: "cascade-kit")
+            ],
             swiftSettings: [
                 .swiftLanguageMode(.v5)
             ]
@@ -69,6 +75,7 @@ let package = Package(
         .target(
             name: "LoggingKitCompat",
             dependencies: [
+                .product(name: "CascadeKit", package: "cascade-kit"),
                 .target(name: "ExecutorCore"),
                 .product(name: "LoggerKit", package: "swift-logger-kit"),
                 .product(name: "LoggerKitSyslog", package: "swift-logger-kit"),
@@ -78,6 +85,7 @@ let package = Package(
         .target(
             name: "GitCommandLine",
             dependencies: [
+                .product(name: "CascadeKit", package: "cascade-kit"),
                 .target(name: "CommandLineKitCompat"),
                 .product(name: "GitProviderNetwork", package: "swift-git-provider-kit"),
                 .product(name: "GitProviderNetworkDetection", package: "swift-git-provider-kit"),
@@ -88,11 +96,15 @@ let package = Package(
         ),
         .testTarget(
             name: "GitCommandLineTests",
-            dependencies: [.target(name: "GitCommandLine")]
+            dependencies: [
+                .target(name: "GitCommandLine"),
+                .product(name: "CascadeKit", package: "cascade-kit")
+            ]
         ),
         .target(
             name: "CheckCI",
             dependencies: [
+                .product(name: "CascadeKit", package: "cascade-kit"),
                 .target(name: "CommandLineKitCompat"),
                 .target(name: "GitCommandLine"),
                 .target(name: "ExecutorCore")
@@ -102,12 +114,14 @@ let package = Package(
             name: "CheckCITests",
             dependencies: [
                 .target(name: "CheckCI"),
-                .target(name: "GitCommandLine")
+                .target(name: "GitCommandLine"),
+                .product(name: "CascadeKit", package: "cascade-kit")
             ]
         ),
         .target(
             name: "ReleaseKit",
             dependencies: [
+                .product(name: "CascadeKit", package: "cascade-kit"),
                 .target(name: "CommandLineKitCompat"),
                 .target(name: "GitCommandLine"),
                 .product(name: "GitProviderModel", package: "swift-git-provider-kit"),
@@ -119,7 +133,8 @@ let package = Package(
             name: "ReleaseKitTests",
             dependencies: [
                 .target(name: "ReleaseKit"),
-                .target(name: "CommandLineKitCompat")
+                .target(name: "CommandLineKitCompat"),
+                .product(name: "CascadeKit", package: "cascade-kit")
             ],
             resources: [
                 .copy("Resources/environments.gitlab.txt"),

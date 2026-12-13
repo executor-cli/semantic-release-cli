@@ -1,3 +1,4 @@
+import CascadeKit
 import CommandLineKitCompat
 import ExecutorCore
 
@@ -16,20 +17,9 @@ public enum GitPushType: String {
 }
 
 struct GitCommandSetupServiceDefault: GitCommandSetupService {
-    private let printer: any Printer
-    private let gitCommandExecutable: any GitCommandExecutable
-    private let environmentVariables: any EnvironmentVariablesGitCommand
-
-    init(
-        printer: any Printer,
-        gitCommandExecutable: any GitCommandExecutable,
-        environmentVariables: any EnvironmentVariablesGitCommand = GitCommandLine.Factory
-            .makeEnvironmentVariables()
-    ) {
-        self.printer = printer
-        self.gitCommandExecutable = gitCommandExecutable
-        self.environmentVariables = environmentVariables
-    }
+    @Dependency(\.printer) private var printer
+    @Dependency(\.gitExecutable) private var gitCommandExecutable
+    @Dependency(\.environmentVariablesGitCommand) private var environmentVariables
 
     func setup(
         currentDirectory: AbsolutePath?,

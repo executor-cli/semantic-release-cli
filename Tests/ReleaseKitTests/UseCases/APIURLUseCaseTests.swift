@@ -11,7 +11,7 @@ struct APIURLUseCaseTests {
 
     @Test("explicit URL returned directly")
     func explicitURLReturned() {
-        let sut = ReleaseKitFactory.makeAPIURLUseCase(
+        let sut = APIURLUseCaseDefault(
             apiURL: gitlabAPIURL,
             environmentAPIValue: nil
         )
@@ -20,7 +20,7 @@ struct APIURLUseCaseTests {
 
     @Test("explicit URL wins over environment URL")
     func explicitURLWinsOverEnvironment() {
-        let sut = ReleaseKitFactory.makeAPIURLUseCase(
+        let sut = APIURLUseCaseDefault(
             apiURL: gitlabAPIURL,
             environmentAPIValue: "https://api.github.com"
         )
@@ -31,7 +31,7 @@ struct APIURLUseCaseTests {
 
     @Test("falls back to environment URL when explicit is nil")
     func fallbackToEnvironmentURLWhenExplicitNil() {
-        let sut = ReleaseKitFactory.makeAPIURLUseCase(
+        let sut = APIURLUseCaseDefault(
             apiURL: nil,
             environmentAPIValue: "https://api.github.com"
         )
@@ -40,7 +40,7 @@ struct APIURLUseCaseTests {
 
     @Test("environment URL string is converted to URL")
     func environmentURLStringConvertedToURL() {
-        let sut = ReleaseKitFactory.makeAPIURLUseCase(
+        let sut = APIURLUseCaseDefault(
             apiURL: nil,
             environmentAPIValue: "https://gitlab.com/api/v4"
         )
@@ -51,7 +51,7 @@ struct APIURLUseCaseTests {
 
     @Test("returns nil when both explicit and environment are nil")
     func returnsNilWhenBothNil() {
-        let sut = ReleaseKitFactory.makeAPIURLUseCase(
+        let sut = APIURLUseCaseDefault(
             apiURL: nil,
             environmentAPIValue: nil
         )

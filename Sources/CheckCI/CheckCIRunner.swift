@@ -20,7 +20,7 @@ public enum CheckCIRunner: Sendable {
         "^(?<emoji>[\\p{Emoji}\\uFE0F\\u200D]+\\s*)?(?<type>build|chore|ci|docs|feat|fix|perf|refactor|revert|style|test)(?<scope>\\([\\w\\d-]*\\)?((?=:\\s)|(?=!:\\s)))?(?<breaking>!)?(?<subject>:\\s.+)|^(?<merge>Merge .+)|^(?<revert>Revert \".+\")|^(?<initial>Initial commit)"
 
     /// A protocol defining formatting methods for different message types.
-    public protocol Formatter {
+    public protocol Formatter: Sendable {
         /// Displays an informational message.
         ///
         /// - Parameter message: The informational message to be logged.
@@ -35,16 +35,6 @@ public enum CheckCIRunner: Sendable {
         ///
         /// - Parameter message: The success message to be logged.
         func success(message: String)
-    }
-
-    /// A factory providing default implementations of services and formatters used for commit title checking.
-    public enum Factory {
-        /// Returns the default implementation of the `CommitTitle.Formatter` protocol.
-        ///
-        /// - Returns: An instance conforming to `CommitTitle.Formatter`.
-        public static func defaultFormatter() -> any Formatter {
-            FormatterDefault()
-        }
     }
 }
 

@@ -9,12 +9,7 @@ final class ChangeLogServiceWithURLTests: XCTestCase {
 
     override func setUp() {
         super.setUp()
-        service = ChangeLogServiceWithURL(
-            url: testURL,
-            semanticVersionUseCase: SemanticVersionUseCaseDefault(),
-            markdownWriter: MarkdownService.Factory.makeDefault(),
-            changeLogAuthorizedUseCase: ChangeLogAuthorizedUseCaseDefault()
-        )
+        service = ChangeLogServiceWithURL(url: testURL)
     }
 
     override func tearDown() {
@@ -549,12 +544,7 @@ final class ChangeLogServiceWithURLTests: XCTestCase {
     func test_given_url_with_special_characters_when_createChangeLog_then_creates_valid_links() throws {
         // GIVEN
         let specialURL = "https://gitlab.example.com/my-org/my-project"
-        let service = ChangeLogServiceWithURL(
-            url: specialURL,
-            semanticVersionUseCase: SemanticVersionUseCaseDefault(),
-            markdownWriter: MarkdownService.Factory.makeDefault(),
-            changeLogAuthorizedUseCase: ChangeLogAuthorizedUseCaseDefault()
-        )
+        let service = ChangeLogServiceWithURL(url: specialURL)
         let commits = makeCommits(["feat: add feature"])
         let tag = "1.0.0"
         let previousTag = "0.9.0"

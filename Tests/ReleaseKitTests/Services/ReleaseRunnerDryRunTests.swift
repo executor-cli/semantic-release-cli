@@ -1,3 +1,4 @@
+import CascadeKit
 import ExecutorCore
 import Foundation
 import XCTest
@@ -236,47 +237,47 @@ final class ReleaseRunnerDryRunTests: XCTestCase {
 
         let manifest = Manifest(version: 1, content: .default)
 
-        let runner = ReleaseRunnerDryRun(
-            manifest: manifest,
-            gitService: gitService,
-            changeLogService: changeLogService,
-            semanticVersionUseCase: semanticVersionUseCase,
-            changeLogTitleUseCase: changeLogTitleUseCase,
-            printer: printer
-        )
+        try await withDependencies {
+            $0.gitService = gitService
+            $0.semanticVersionUseCase = semanticVersionUseCase
+            $0.changeLogTitleUseCase = changeLogTitleUseCase
+            $0.printer = printer
+        } operation: {
+            let runner = ReleaseRunnerDryRun(manifest: manifest, changeLogService: changeLogService)
 
-        // WHEN
-        try await runner.createRelease(
-            currentDirectory: nil,
-            verbose: false,
-            writeChangeLog: false,
-            skipCI: false
-        )
+            // WHEN
+            try await runner.createRelease(
+                currentDirectory: nil,
+                verbose: false,
+                writeChangeLog: false,
+                skipCI: false
+            )
 
-        // THEN
-        XCTAssertEqual(gitService.getLastTagCallsCount, 1)
-        XCTAssertEqual(gitService.getLastCommitsCallsCount, 1)
-        XCTAssertEqual(gitService.getLastCommitsReceivedArguments?.tag, "1.0.0")
-        XCTAssertEqual(gitService.getHEADRefCallsCount, 1)
-        XCTAssertEqual(changeLogService.createNextReleaseTagCallsCount, 1)
-        XCTAssertEqual(changeLogService.createNextReleaseTagReceivedArguments?.previous, "1.0.0")
-        XCTAssertEqual(changeLogService.createChangeLogCallsCount, 1)
-        XCTAssertEqual(changeLogService.createChangeLogReceivedArguments?.tag, "1.1.0")
-        XCTAssertEqual(changeLogService.createChangeLogReceivedArguments?.previousTag, "1.0.0")
-        XCTAssertEqual(changeLogTitleUseCase.makeTitleCallsCount, 1)
-        XCTAssertEqual(changeLogTitleUseCase.makeTitleReceivedTag?.tag, "1.1.0")
-        XCTAssertEqual(changeLogTitleUseCase.makeTitleReceivedTag?.skipCI, false)
+            // THEN
+            XCTAssertEqual(gitService.getLastTagCallsCount, 1)
+            XCTAssertEqual(gitService.getLastCommitsCallsCount, 1)
+            XCTAssertEqual(gitService.getLastCommitsReceivedArguments?.tag, "1.0.0")
+            XCTAssertEqual(gitService.getHEADRefCallsCount, 1)
+            XCTAssertEqual(changeLogService.createNextReleaseTagCallsCount, 1)
+            XCTAssertEqual(changeLogService.createNextReleaseTagReceivedArguments?.previous, "1.0.0")
+            XCTAssertEqual(changeLogService.createChangeLogCallsCount, 1)
+            XCTAssertEqual(changeLogService.createChangeLogReceivedArguments?.tag, "1.1.0")
+            XCTAssertEqual(changeLogService.createChangeLogReceivedArguments?.previousTag, "1.0.0")
+            XCTAssertEqual(changeLogTitleUseCase.makeTitleCallsCount, 1)
+            XCTAssertEqual(changeLogTitleUseCase.makeTitleReceivedTag?.tag, "1.1.0")
+            XCTAssertEqual(changeLogTitleUseCase.makeTitleReceivedTag?.skipCI, false)
 
-        // Verify printed output
-        XCTAssertEqual(printer.printCallsCount, 4)
-        XCTAssertTrue(printer.printReceivedInvocations.contains("git commit ref: main"))
-        XCTAssertTrue(printer.printReceivedInvocations.contains("Next release: 1.1.0"))
-        XCTAssertTrue(printer.printReceivedInvocations
-            .contains("ChangeLog:\n\n## [1.1.0]\n- feat: new feature")
-        )
-        XCTAssertTrue(printer.printReceivedInvocations
-            .contains("new commit tag: chore(release): 1.1.0 [skip ci]")
-        )
+            // Verify printed output
+            XCTAssertEqual(printer.printCallsCount, 4)
+            XCTAssertTrue(printer.printReceivedInvocations.contains("git commit ref: main"))
+            XCTAssertTrue(printer.printReceivedInvocations.contains("Next release: 1.1.0"))
+            XCTAssertTrue(printer.printReceivedInvocations
+                .contains("ChangeLog:\n\n## [1.1.0]\n- feat: new feature")
+            )
+            XCTAssertTrue(printer.printReceivedInvocations
+                .contains("new commit tag: chore(release): 1.1.0 [skip ci]")
+            )
+        }
     }
 
     func test_given_verbose_mode_when_createRelease_then_passes_verbose_to_services() async throws {
@@ -307,27 +308,27 @@ final class ReleaseRunnerDryRunTests: XCTestCase {
         let manifest = Manifest(version: 1, content: .default)
         let currentDirectory = try AbsolutePath(validating: "/tmp/test")
 
-        let runner = ReleaseRunnerDryRun(
-            manifest: manifest,
-            gitService: gitService,
-            changeLogService: changeLogService,
-            semanticVersionUseCase: semanticVersionUseCase,
-            changeLogTitleUseCase: changeLogTitleUseCase,
-            printer: printer
-        )
+        try await withDependencies {
+            $0.gitService = gitService
+            $0.semanticVersionUseCase = semanticVersionUseCase
+            $0.changeLogTitleUseCase = changeLogTitleUseCase
+            $0.printer = printer
+        } operation: {
+            let runner = ReleaseRunnerDryRun(manifest: manifest, changeLogService: changeLogService)
 
-        // WHEN
-        try await runner.createRelease(
-            currentDirectory: currentDirectory,
-            verbose: true,
-            writeChangeLog: false,
-            skipCI: false
-        )
+            // WHEN
+            try await runner.createRelease(
+                currentDirectory: currentDirectory,
+                verbose: true,
+                writeChangeLog: false,
+                skipCI: false
+            )
 
-        // THEN
-        XCTAssertEqual(gitService.getHEADRefCallsCount, 1)
-        XCTAssertTrue(printer.printReceivedInvocations.contains("git commit ref: develop"))
-        XCTAssertTrue(printer.printReceivedInvocations.contains("Next release: 2.0.1"))
+            // THEN
+            XCTAssertEqual(gitService.getHEADRefCallsCount, 1)
+            XCTAssertTrue(printer.printReceivedInvocations.contains("git commit ref: develop"))
+            XCTAssertTrue(printer.printReceivedInvocations.contains("Next release: 2.0.1"))
+        }
     }
 
     // MARK: - Early Return Tests
@@ -345,32 +346,32 @@ final class ReleaseRunnerDryRunTests: XCTestCase {
 
         let manifest = Manifest(version: 1, content: .default)
 
-        let runner = ReleaseRunnerDryRun(
-            manifest: manifest,
-            gitService: gitService,
-            changeLogService: changeLogService,
-            semanticVersionUseCase: semanticVersionUseCase,
-            changeLogTitleUseCase: changeLogTitleUseCase,
-            printer: printer
-        )
+        try await withDependencies {
+            $0.gitService = gitService
+            $0.semanticVersionUseCase = semanticVersionUseCase
+            $0.changeLogTitleUseCase = changeLogTitleUseCase
+            $0.printer = printer
+        } operation: {
+            let runner = ReleaseRunnerDryRun(manifest: manifest, changeLogService: changeLogService)
 
-        // WHEN
-        try await runner.createRelease(
-            currentDirectory: nil,
-            verbose: false,
-            writeChangeLog: false,
-            skipCI: false
-        )
+            // WHEN
+            try await runner.createRelease(
+                currentDirectory: nil,
+                verbose: false,
+                writeChangeLog: false,
+                skipCI: false
+            )
 
-        // THEN
-        XCTAssertEqual(gitService.getLastTagCallsCount, 1)
-        XCTAssertEqual(gitService.getLastCommitsCallsCount, 1)
-        XCTAssertEqual(gitService.getHEADRefCallsCount, 0)
-        XCTAssertEqual(changeLogService.createNextReleaseTagCallsCount, 0)
-        XCTAssertEqual(changeLogService.createChangeLogCallsCount, 0)
-        XCTAssertEqual(changeLogTitleUseCase.makeTitleCallsCount, 0)
-        XCTAssertEqual(printer.printCallsCount, 1)
-        XCTAssertTrue(printer.printReceivedInvocations.contains("⚠️ No commits to create a release"))
+            // THEN
+            XCTAssertEqual(gitService.getLastTagCallsCount, 1)
+            XCTAssertEqual(gitService.getLastCommitsCallsCount, 1)
+            XCTAssertEqual(gitService.getHEADRefCallsCount, 0)
+            XCTAssertEqual(changeLogService.createNextReleaseTagCallsCount, 0)
+            XCTAssertEqual(changeLogService.createChangeLogCallsCount, 0)
+            XCTAssertEqual(changeLogTitleUseCase.makeTitleCallsCount, 0)
+            XCTAssertEqual(printer.printCallsCount, 1)
+            XCTAssertTrue(printer.printReceivedInvocations.contains("⚠️ No commits to create a release"))
+        }
     }
 
     func test_given_no_version_change_when_createRelease_then_prints_warning_and_returns() async throws {
@@ -397,38 +398,39 @@ final class ReleaseRunnerDryRunTests: XCTestCase {
 
         let manifest = Manifest(version: 1, content: .default)
 
-        let runner = ReleaseRunnerDryRun(
-            manifest: manifest,
-            gitService: gitService,
-            changeLogService: changeLogService,
-            semanticVersionUseCase: semanticVersionUseCase,
-            changeLogTitleUseCase: changeLogTitleUseCase,
-            printer: printer
-        )
+        try await withDependencies {
+            $0.gitService = gitService
+            $0.semanticVersionUseCase = semanticVersionUseCase
+            $0.changeLogTitleUseCase = changeLogTitleUseCase
+            $0.printer = printer
+        } operation: {
+            let runner = ReleaseRunnerDryRun(manifest: manifest, changeLogService: changeLogService)
 
-        // WHEN
-        try await runner.createRelease(
-            currentDirectory: nil,
-            verbose: false,
-            writeChangeLog: false,
-            skipCI: false
-        )
+            // WHEN
+            try await runner.createRelease(
+                currentDirectory: nil,
+                verbose: false,
+                writeChangeLog: false,
+                skipCI: false
+            )
 
-        // THEN
-        XCTAssertEqual(gitService.getLastTagCallsCount, 1)
-        XCTAssertEqual(gitService.getLastCommitsCallsCount, 1)
-        XCTAssertEqual(gitService.getHEADRefCallsCount, 1)
-        XCTAssertEqual(changeLogService.createNextReleaseTagCallsCount, 1)
-        XCTAssertEqual(changeLogService.createChangeLogCallsCount, 0)
-        XCTAssertEqual(changeLogTitleUseCase.makeTitleCallsCount, 0)
-        XCTAssertEqual(printer.printCallsCount, 2)
-        XCTAssertTrue(printer.printReceivedInvocations.contains("git commit ref: main"))
-        XCTAssertTrue(printer.printReceivedInvocations.contains("⚠️ No change happened to create a release"))
+            // THEN
+            XCTAssertEqual(gitService.getLastTagCallsCount, 1)
+            XCTAssertEqual(gitService.getLastCommitsCallsCount, 1)
+            XCTAssertEqual(gitService.getHEADRefCallsCount, 1)
+            XCTAssertEqual(changeLogService.createNextReleaseTagCallsCount, 1)
+            XCTAssertEqual(changeLogService.createChangeLogCallsCount, 0)
+            XCTAssertEqual(changeLogTitleUseCase.makeTitleCallsCount, 0)
+            XCTAssertEqual(printer.printCallsCount, 2)
+            XCTAssertTrue(printer.printReceivedInvocations.contains("git commit ref: main"))
+            XCTAssertTrue(printer.printReceivedInvocations
+                .contains("⚠️ No change happened to create a release"))
+        }
     }
 
     // MARK: - Error Handling Tests
 
-    func test_given_getLastTag_throws_when_createRelease_then_throws_error() async throws {
+    func test_given_getLastTag_throws_when_createRelease_then_throws_error() async {
         // GIVEN
         let gitService = GitCommandServiceMock()
         gitService.getLastTagThrowableError = NSError(
@@ -443,31 +445,31 @@ final class ReleaseRunnerDryRunTests: XCTestCase {
 
         let manifest = Manifest(version: 1, content: .default)
 
-        let runner = ReleaseRunnerDryRun(
-            manifest: manifest,
-            gitService: gitService,
-            changeLogService: changeLogService,
-            semanticVersionUseCase: semanticVersionUseCase,
-            changeLogTitleUseCase: changeLogTitleUseCase,
-            printer: printer
-        )
+        await withDependencies {
+            $0.gitService = gitService
+            $0.semanticVersionUseCase = semanticVersionUseCase
+            $0.changeLogTitleUseCase = changeLogTitleUseCase
+            $0.printer = printer
+        } operation: {
+            let runner = ReleaseRunnerDryRun(manifest: manifest, changeLogService: changeLogService)
 
-        // WHEN & THEN
-        do {
-            try await runner.createRelease(
-                currentDirectory: nil,
-                verbose: false,
-                writeChangeLog: false,
-                skipCI: false
-            )
-            XCTFail("Expected error to be thrown")
-        } catch {
-            XCTAssertEqual(gitService.getLastTagCallsCount, 1)
-            XCTAssertEqual(gitService.getLastCommitsCallsCount, 0)
+            // WHEN & THEN
+            do {
+                try await runner.createRelease(
+                    currentDirectory: nil,
+                    verbose: false,
+                    writeChangeLog: false,
+                    skipCI: false
+                )
+                XCTFail("Expected error to be thrown")
+            } catch {
+                XCTAssertEqual(gitService.getLastTagCallsCount, 1)
+                XCTAssertEqual(gitService.getLastCommitsCallsCount, 0)
+            }
         }
     }
 
-    func test_given_getLastCommits_throws_when_createRelease_then_throws_error() async throws {
+    func test_given_getLastCommits_throws_when_createRelease_then_throws_error() async {
         // GIVEN
         let gitService = GitCommandServiceMock()
         gitService.getLastTagReturnValue = "1.0.0"
@@ -480,32 +482,32 @@ final class ReleaseRunnerDryRunTests: XCTestCase {
 
         let manifest = Manifest(version: 1, content: .default)
 
-        let runner = ReleaseRunnerDryRun(
-            manifest: manifest,
-            gitService: gitService,
-            changeLogService: changeLogService,
-            semanticVersionUseCase: semanticVersionUseCase,
-            changeLogTitleUseCase: changeLogTitleUseCase,
-            printer: printer
-        )
+        await withDependencies {
+            $0.gitService = gitService
+            $0.semanticVersionUseCase = semanticVersionUseCase
+            $0.changeLogTitleUseCase = changeLogTitleUseCase
+            $0.printer = printer
+        } operation: {
+            let runner = ReleaseRunnerDryRun(manifest: manifest, changeLogService: changeLogService)
 
-        // WHEN & THEN
-        do {
-            try await runner.createRelease(
-                currentDirectory: nil,
-                verbose: false,
-                writeChangeLog: false,
-                skipCI: false
-            )
-            XCTFail("Expected error to be thrown")
-        } catch {
-            XCTAssertEqual(gitService.getLastTagCallsCount, 1)
-            XCTAssertEqual(gitService.getLastCommitsCallsCount, 1)
-            XCTAssertEqual(gitService.getHEADRefCallsCount, 0)
+            // WHEN & THEN
+            do {
+                try await runner.createRelease(
+                    currentDirectory: nil,
+                    verbose: false,
+                    writeChangeLog: false,
+                    skipCI: false
+                )
+                XCTFail("Expected error to be thrown")
+            } catch {
+                XCTAssertEqual(gitService.getLastTagCallsCount, 1)
+                XCTAssertEqual(gitService.getLastCommitsCallsCount, 1)
+                XCTAssertEqual(gitService.getHEADRefCallsCount, 0)
+            }
         }
     }
 
-    func test_given_getHEADRef_throws_when_createRelease_then_throws_error() async throws {
+    func test_given_getHEADRef_throws_when_createRelease_then_throws_error() async {
         // GIVEN
         let gitService = GitCommandServiceMock()
         gitService.getLastTagReturnValue = "1.0.0"
@@ -527,33 +529,33 @@ final class ReleaseRunnerDryRunTests: XCTestCase {
 
         let manifest = Manifest(version: 1, content: .default)
 
-        let runner = ReleaseRunnerDryRun(
-            manifest: manifest,
-            gitService: gitService,
-            changeLogService: changeLogService,
-            semanticVersionUseCase: semanticVersionUseCase,
-            changeLogTitleUseCase: changeLogTitleUseCase,
-            printer: printer
-        )
+        await withDependencies {
+            $0.gitService = gitService
+            $0.semanticVersionUseCase = semanticVersionUseCase
+            $0.changeLogTitleUseCase = changeLogTitleUseCase
+            $0.printer = printer
+        } operation: {
+            let runner = ReleaseRunnerDryRun(manifest: manifest, changeLogService: changeLogService)
 
-        // WHEN & THEN
-        do {
-            try await runner.createRelease(
-                currentDirectory: nil,
-                verbose: false,
-                writeChangeLog: false,
-                skipCI: false
-            )
-            XCTFail("Expected error to be thrown")
-        } catch {
-            XCTAssertEqual(gitService.getLastTagCallsCount, 1)
-            XCTAssertEqual(gitService.getLastCommitsCallsCount, 1)
-            XCTAssertEqual(gitService.getHEADRefCallsCount, 1)
-            XCTAssertEqual(changeLogService.createNextReleaseTagCallsCount, 0)
+            // WHEN & THEN
+            do {
+                try await runner.createRelease(
+                    currentDirectory: nil,
+                    verbose: false,
+                    writeChangeLog: false,
+                    skipCI: false
+                )
+                XCTFail("Expected error to be thrown")
+            } catch {
+                XCTAssertEqual(gitService.getLastTagCallsCount, 1)
+                XCTAssertEqual(gitService.getLastCommitsCallsCount, 1)
+                XCTAssertEqual(gitService.getHEADRefCallsCount, 1)
+                XCTAssertEqual(changeLogService.createNextReleaseTagCallsCount, 0)
+            }
         }
     }
 
-    func test_given_createNextReleaseTag_throws_when_createRelease_then_throws_error() async throws {
+    func test_given_createNextReleaseTag_throws_when_createRelease_then_throws_error() async {
         // GIVEN
         let gitService = GitCommandServiceMock()
         gitService.getLastTagReturnValue = "1.0.0"
@@ -577,34 +579,34 @@ final class ReleaseRunnerDryRunTests: XCTestCase {
 
         let manifest = Manifest(version: 1, content: .default)
 
-        let runner = ReleaseRunnerDryRun(
-            manifest: manifest,
-            gitService: gitService,
-            changeLogService: changeLogService,
-            semanticVersionUseCase: semanticVersionUseCase,
-            changeLogTitleUseCase: changeLogTitleUseCase,
-            printer: printer
-        )
+        await withDependencies {
+            $0.gitService = gitService
+            $0.semanticVersionUseCase = semanticVersionUseCase
+            $0.changeLogTitleUseCase = changeLogTitleUseCase
+            $0.printer = printer
+        } operation: {
+            let runner = ReleaseRunnerDryRun(manifest: manifest, changeLogService: changeLogService)
 
-        // WHEN & THEN
-        do {
-            try await runner.createRelease(
-                currentDirectory: nil,
-                verbose: false,
-                writeChangeLog: false,
-                skipCI: false
-            )
-            XCTFail("Expected error to be thrown")
-        } catch {
-            XCTAssertEqual(gitService.getHEADRefCallsCount, 1)
-            XCTAssertEqual(changeLogService.createNextReleaseTagCallsCount, 1)
-            XCTAssertEqual(changeLogService.createChangeLogCallsCount, 0)
-            XCTAssertEqual(printer.printCallsCount, 1)
-            XCTAssertTrue(printer.printReceivedInvocations.contains("git commit ref: main"))
+            // WHEN & THEN
+            do {
+                try await runner.createRelease(
+                    currentDirectory: nil,
+                    verbose: false,
+                    writeChangeLog: false,
+                    skipCI: false
+                )
+                XCTFail("Expected error to be thrown")
+            } catch {
+                XCTAssertEqual(gitService.getHEADRefCallsCount, 1)
+                XCTAssertEqual(changeLogService.createNextReleaseTagCallsCount, 1)
+                XCTAssertEqual(changeLogService.createChangeLogCallsCount, 0)
+                XCTAssertEqual(printer.printCallsCount, 1)
+                XCTAssertTrue(printer.printReceivedInvocations.contains("git commit ref: main"))
+            }
         }
     }
 
-    func test_given_createChangeLog_throws_when_createRelease_then_throws_error() async throws {
+    func test_given_createChangeLog_throws_when_createRelease_then_throws_error() async {
         // GIVEN
         let gitService = GitCommandServiceMock()
         gitService.getLastTagReturnValue = "1.0.0"
@@ -629,34 +631,34 @@ final class ReleaseRunnerDryRunTests: XCTestCase {
 
         let manifest = Manifest(version: 1, content: .default)
 
-        let runner = ReleaseRunnerDryRun(
-            manifest: manifest,
-            gitService: gitService,
-            changeLogService: changeLogService,
-            semanticVersionUseCase: semanticVersionUseCase,
-            changeLogTitleUseCase: changeLogTitleUseCase,
-            printer: printer
-        )
+        await withDependencies {
+            $0.gitService = gitService
+            $0.semanticVersionUseCase = semanticVersionUseCase
+            $0.changeLogTitleUseCase = changeLogTitleUseCase
+            $0.printer = printer
+        } operation: {
+            let runner = ReleaseRunnerDryRun(manifest: manifest, changeLogService: changeLogService)
 
-        // WHEN & THEN
-        do {
-            try await runner.createRelease(
-                currentDirectory: nil,
-                verbose: false,
-                writeChangeLog: false,
-                skipCI: false
-            )
-            XCTFail("Expected error to be thrown")
-        } catch {
-            XCTAssertEqual(changeLogService.createNextReleaseTagCallsCount, 1)
-            XCTAssertEqual(changeLogService.createChangeLogCallsCount, 1)
-            XCTAssertEqual(changeLogTitleUseCase.makeTitleCallsCount, 0)
-            XCTAssertEqual(printer.printCallsCount, 1)
-            XCTAssertTrue(printer.printReceivedInvocations.contains("git commit ref: main"))
+            // WHEN & THEN
+            do {
+                try await runner.createRelease(
+                    currentDirectory: nil,
+                    verbose: false,
+                    writeChangeLog: false,
+                    skipCI: false
+                )
+                XCTFail("Expected error to be thrown")
+            } catch {
+                XCTAssertEqual(changeLogService.createNextReleaseTagCallsCount, 1)
+                XCTAssertEqual(changeLogService.createChangeLogCallsCount, 1)
+                XCTAssertEqual(changeLogTitleUseCase.makeTitleCallsCount, 0)
+                XCTAssertEqual(printer.printCallsCount, 1)
+                XCTAssertTrue(printer.printReceivedInvocations.contains("git commit ref: main"))
+            }
         }
     }
 
-    func test_given_makeTitle_throws_when_createRelease_then_throws_error() async throws {
+    func test_given_makeTitle_throws_when_createRelease_then_throws_error() async {
         // GIVEN
         let gitService = GitCommandServiceMock()
         gitService.getLastTagReturnValue = "1.0.0"
@@ -683,33 +685,33 @@ final class ReleaseRunnerDryRunTests: XCTestCase {
 
         let manifest = Manifest(version: 1, content: .default)
 
-        let runner = ReleaseRunnerDryRun(
-            manifest: manifest,
-            gitService: gitService,
-            changeLogService: changeLogService,
-            semanticVersionUseCase: semanticVersionUseCase,
-            changeLogTitleUseCase: changeLogTitleUseCase,
-            printer: printer
-        )
+        await withDependencies {
+            $0.gitService = gitService
+            $0.semanticVersionUseCase = semanticVersionUseCase
+            $0.changeLogTitleUseCase = changeLogTitleUseCase
+            $0.printer = printer
+        } operation: {
+            let runner = ReleaseRunnerDryRun(manifest: manifest, changeLogService: changeLogService)
 
-        // WHEN & THEN
-        do {
-            try await runner.createRelease(
-                currentDirectory: nil,
-                verbose: false,
-                writeChangeLog: false,
-                skipCI: false
-            )
-            XCTFail("Expected error to be thrown")
-        } catch {
-            XCTAssertEqual(changeLogService.createChangeLogCallsCount, 1)
-            XCTAssertEqual(changeLogTitleUseCase.makeTitleCallsCount, 1)
-            XCTAssertEqual(printer.printCallsCount, 3)
-            XCTAssertTrue(printer.printReceivedInvocations.contains("git commit ref: main"))
-            XCTAssertTrue(printer.printReceivedInvocations.contains("Next release: 1.1.0"))
-            XCTAssertTrue(printer.printReceivedInvocations
-                .contains("ChangeLog:\n\n## [1.1.0]\n- feat: feature")
-            )
+            // WHEN & THEN
+            do {
+                try await runner.createRelease(
+                    currentDirectory: nil,
+                    verbose: false,
+                    writeChangeLog: false,
+                    skipCI: false
+                )
+                XCTFail("Expected error to be thrown")
+            } catch {
+                XCTAssertEqual(changeLogService.createChangeLogCallsCount, 1)
+                XCTAssertEqual(changeLogTitleUseCase.makeTitleCallsCount, 1)
+                XCTAssertEqual(printer.printCallsCount, 3)
+                XCTAssertTrue(printer.printReceivedInvocations.contains("git commit ref: main"))
+                XCTAssertTrue(printer.printReceivedInvocations.contains("Next release: 1.1.0"))
+                XCTAssertTrue(printer.printReceivedInvocations
+                    .contains("ChangeLog:\n\n## [1.1.0]\n- feat: feature")
+                )
+            }
         }
     }
 
@@ -763,32 +765,32 @@ final class ReleaseRunnerDryRunTests: XCTestCase {
 
         let manifest = Manifest(version: 1, content: .default)
 
-        let runner = ReleaseRunnerDryRun(
-            manifest: manifest,
-            gitService: gitService,
-            changeLogService: changeLogService,
-            semanticVersionUseCase: semanticVersionUseCase,
-            changeLogTitleUseCase: changeLogTitleUseCase,
-            printer: printer
-        )
+        try await withDependencies {
+            $0.gitService = gitService
+            $0.semanticVersionUseCase = semanticVersionUseCase
+            $0.changeLogTitleUseCase = changeLogTitleUseCase
+            $0.printer = printer
+        } operation: {
+            let runner = ReleaseRunnerDryRun(manifest: manifest, changeLogService: changeLogService)
 
-        // WHEN
-        try await runner.createRelease(
-            currentDirectory: nil,
-            verbose: false,
-            writeChangeLog: false,
-            skipCI: false
-        )
+            // WHEN
+            try await runner.createRelease(
+                currentDirectory: nil,
+                verbose: false,
+                writeChangeLog: false,
+                skipCI: false
+            )
 
-        // THEN
-        XCTAssertEqual(changeLogService.createNextReleaseTagReceivedArguments?.commits.count, 3)
-        XCTAssertEqual(changeLogService.createChangeLogReceivedArguments?.commits.count, 3)
-        XCTAssertEqual(printer.printCallsCount, 4)
-        XCTAssertTrue(printer.printReceivedInvocations.contains("git commit ref: develop"))
-        XCTAssertTrue(printer.printReceivedInvocations.contains("Next release: 2.1.0"))
-        XCTAssertTrue(printer.printReceivedInvocations
-            .contains("new commit tag: chore(release): 2.1.0 [skip ci]")
-        )
+            // THEN
+            XCTAssertEqual(changeLogService.createNextReleaseTagReceivedArguments?.commits.count, 3)
+            XCTAssertEqual(changeLogService.createChangeLogReceivedArguments?.commits.count, 3)
+            XCTAssertEqual(printer.printCallsCount, 4)
+            XCTAssertTrue(printer.printReceivedInvocations.contains("git commit ref: develop"))
+            XCTAssertTrue(printer.printReceivedInvocations.contains("Next release: 2.1.0"))
+            XCTAssertTrue(printer.printReceivedInvocations
+                .contains("new commit tag: chore(release): 2.1.0 [skip ci]")
+            )
+        }
     }
 
     // MARK: - Output Content Verification Tests
@@ -826,40 +828,40 @@ final class ReleaseRunnerDryRunTests: XCTestCase {
 
         let manifest = Manifest(version: 1, content: .default)
 
-        let runner = ReleaseRunnerDryRun(
-            manifest: manifest,
-            gitService: gitService,
-            changeLogService: changeLogService,
-            semanticVersionUseCase: semanticVersionUseCase,
-            changeLogTitleUseCase: changeLogTitleUseCase,
-            printer: printer
-        )
+        try await withDependencies {
+            $0.gitService = gitService
+            $0.semanticVersionUseCase = semanticVersionUseCase
+            $0.changeLogTitleUseCase = changeLogTitleUseCase
+            $0.printer = printer
+        } operation: {
+            let runner = ReleaseRunnerDryRun(manifest: manifest, changeLogService: changeLogService)
 
-        // WHEN
-        try await runner.createRelease(
-            currentDirectory: AbsolutePath(validating: "/tmp/project"),
-            verbose: false,
-            writeChangeLog: true,
-            skipCI: false
-        )
+            // WHEN
+            try await runner.createRelease(
+                currentDirectory: AbsolutePath(validating: "/tmp/project"),
+                verbose: false,
+                writeChangeLog: true,
+                skipCI: false
+            )
 
-        // THEN
-        XCTAssertEqual(printer.printCallsCount, 4)
+            // THEN
+            XCTAssertEqual(printer.printCallsCount, 4)
 
-        // Verify each printed message
-        let printedMessages = printer.printReceivedInvocations
-        XCTAssertEqual(printedMessages[0], "git commit ref: feature/new-api")
-        XCTAssertEqual(printedMessages[1], "Next release: 4.0.0")
-        XCTAssertEqual(printedMessages[2], """
-        ChangeLog:
+            // Verify each printed message
+            let printedMessages = printer.printReceivedInvocations
+            XCTAssertEqual(printedMessages[0], "git commit ref: feature/new-api")
+            XCTAssertEqual(printedMessages[1], "Next release: 4.0.0")
+            XCTAssertEqual(printedMessages[2], """
+            ChangeLog:
 
-        ## [4.0.0]
+            ## [4.0.0]
 
-        ### BREAKING CHANGES
+            ### BREAKING CHANGES
 
-        - feat!: breaking change
-        """)
-        XCTAssertEqual(printedMessages[3], "new commit tag: chore(release): 4.0.0 [skip ci]")
+            - feat!: breaking change
+            """)
+            XCTAssertEqual(printedMessages[3], "new commit tag: chore(release): 4.0.0 [skip ci]")
+        }
     }
 
     // MARK: - First Release Tests
@@ -890,31 +892,34 @@ final class ReleaseRunnerDryRunTests: XCTestCase {
 
         let manifest = Manifest(version: 1, content: .default)
 
-        let runner = ReleaseRunnerDryRun(
-            manifest: manifest,
-            gitService: gitService,
-            changeLogService: changeLogService,
-            semanticVersionUseCase: semanticVersionUseCase,
-            changeLogTitleUseCase: changeLogTitleUseCase,
-            printer: printer,
-            initialTag: "1.0.0"
-        )
+        try await withDependencies {
+            $0.gitService = gitService
+            $0.semanticVersionUseCase = semanticVersionUseCase
+            $0.changeLogTitleUseCase = changeLogTitleUseCase
+            $0.printer = printer
+        } operation: {
+            let runner = ReleaseRunnerDryRun(
+                manifest: manifest,
+                changeLogService: changeLogService,
+                initialTag: "1.0.0"
+            )
 
-        // WHEN
-        try await runner.createRelease(
-            currentDirectory: nil,
-            verbose: false,
-            writeChangeLog: false,
-            skipCI: false
-        )
+            // WHEN
+            try await runner.createRelease(
+                currentDirectory: nil,
+                verbose: false,
+                writeChangeLog: false,
+                skipCI: false
+            )
 
-        // THEN
-        XCTAssertEqual(gitService.getLastTagCallsCount, 1)
-        XCTAssertNil(gitService.getLastCommitsReceivedArguments?.tag)
-        XCTAssertEqual(changeLogService.createNextReleaseTagCallsCount, 0)
-        XCTAssertEqual(changeLogService.createChangeLogCallsCount, 1)
-        XCTAssertEqual(changeLogService.createChangeLogReceivedArguments?.tag, "1.0.0")
-        XCTAssertNil(changeLogService.createChangeLogReceivedArguments?.previousTag)
-        XCTAssertTrue(printer.printReceivedInvocations.contains("Next release: 1.0.0"))
+            // THEN
+            XCTAssertEqual(gitService.getLastTagCallsCount, 1)
+            XCTAssertNil(gitService.getLastCommitsReceivedArguments?.tag)
+            XCTAssertEqual(changeLogService.createNextReleaseTagCallsCount, 0)
+            XCTAssertEqual(changeLogService.createChangeLogCallsCount, 1)
+            XCTAssertEqual(changeLogService.createChangeLogReceivedArguments?.tag, "1.0.0")
+            XCTAssertNil(changeLogService.createChangeLogReceivedArguments?.previousTag)
+            XCTAssertTrue(printer.printReceivedInvocations.contains("Next release: 1.0.0"))
+        }
     }
 }

@@ -29,7 +29,7 @@ mise run test
 
 `mise run test` runs `swift test` under a 10-minute time limit and names the last started test if it is hit.
 
-Requires Swift 6.1 and runs on macOS 14+ and Linux. The `gitlab-network` and `logger-kit` dependencies are still
+Requires Swift 6.3 and runs on macOS 14+ and Linux. The `gitlab-network` and `logger-kit` dependencies are still
 hosted on GitLab, so resolving needs access to them.
 
 ## Modules
@@ -41,3 +41,8 @@ hosted on GitLab, so resolving needs access to them.
 | `GitCommandLine` | Git commands and CI environment variables |
 | `PullRequestCommentKit` | Posts and replaces merge/pull request comments |
 | `ExecutorCore`, `CommandLineKitCompat`, `LoggingKitCompat` | Copied from executor; shared until they get their own package |
+
+Each module that builds services registers them in a `<Module>Plugin` (for example `ReleaseKitPlugin`) with
+[cascade-kit](https://github.com/amine2233/cascade-kit). The `semantic-release` executable assembles all the plugins
+once at startup. Services declare what they need with `@Dependency(\.key)`, which falls back to the live service when
+nothing is assembled; tests override a key with `withDependencies`.

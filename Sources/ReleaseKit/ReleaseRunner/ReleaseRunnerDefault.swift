@@ -1,3 +1,4 @@
+import CascadeKit
 import ExecutorCore
 import Foundation
 #if canImport(FoundationNetworking)
@@ -10,28 +11,22 @@ import NetworkingMiddle
 
 struct ReleaseRunnerDefault: ReleaseRunner {
     private let manifest: Manifest
-    private let gitService: any GitCommandService
+    @Dependency(\.gitService) private var gitService
     private let changeLogService: any ChangeLogService
     private let releaseAPIService: any ReleaseAPIService
-    private let releaseLocalService: any ReleaseChangeLocalService
-    private let printer: any Printer
+    @Dependency(\.releaseLocalService) private var releaseLocalService
+    @Dependency(\.printer) private var printer
     private let initialTag: String
 
     init(
         manifest: Manifest,
-        gitService: any GitCommandService,
         changeLogService: any ChangeLogService,
         releaseAPIService: any ReleaseAPIService,
-        releaseLocalService: any ReleaseChangeLocalService,
-        printer: any Printer,
         initialTag: String = "1.0.0"
     ) {
         self.manifest = manifest
-        self.gitService = gitService
         self.changeLogService = changeLogService
         self.releaseAPIService = releaseAPIService
-        self.releaseLocalService = releaseLocalService
-        self.printer = printer
         self.initialTag = initialTag
     }
 

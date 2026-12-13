@@ -1,3 +1,4 @@
+import CascadeKit
 import CommandLineKitCompat
 import ExecutorCore
 import Foundation
@@ -23,14 +24,10 @@ public protocol ReleaseCommandExecutor: Sendable {
 
 struct ReleaseCommandExecutorDefault: ReleaseCommandExecutor {
     private let fileManager: FileManagerProtocol
-    private let printer: any Printer
+    @Dependency(\.printer) private var printer
 
-    init(
-        fileManager: FileManagerProtocol = FileManager.default,
-        printer: any Printer
-    ) {
+    init(fileManager: FileManagerProtocol = FileManager.default) {
         self.fileManager = fileManager
-        self.printer = printer
     }
 
     func execute(

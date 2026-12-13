@@ -1,8 +1,9 @@
+import CascadeKit
 import ExecutorCore
 import XCTest
 @testable import CheckCI
 
-private final class CommitTitleServiceMock: CommitTitle.Services {
+private final class CommitTitleServiceMock: CommitTitle.Services, @unchecked Sendable {
     // MARK: - lastCommitTitle
 
     var lastCommitTitleCurrentDirectoryVerboseThrowableError: Error?
@@ -62,11 +63,12 @@ final class CommitTitleTests: XCTestCase {
         let formatterMock = FormatterMock()
 
         // WHEN
-        try CheckCIRunner.checkCommitTitle(
-            currentDirectory: nil,
-            service: serviceMock,
-            formatter: formatterMock
-        )
+        try withDependencies {
+            $0.commitTitleService = serviceMock
+            $0.checkCIFormatter = formatterMock
+        } operation: {
+            try CheckCIRunner.checkCommitTitle(currentDirectory: nil)
+        }
 
         // THEN
         XCTAssertTrue(formatterMock.successMessageCalled)
@@ -79,11 +81,12 @@ final class CommitTitleTests: XCTestCase {
         let formatterMock = FormatterMock()
 
         // WHEN
-        try CheckCIRunner.checkCommitTitle(
-            currentDirectory: nil,
-            service: serviceMock,
-            formatter: formatterMock
-        )
+        try withDependencies {
+            $0.commitTitleService = serviceMock
+            $0.checkCIFormatter = formatterMock
+        } operation: {
+            try CheckCIRunner.checkCommitTitle(currentDirectory: nil)
+        }
 
         // THEN
         XCTAssertTrue(formatterMock.successMessageCalled)
@@ -97,11 +100,12 @@ final class CommitTitleTests: XCTestCase {
         let formatterMock = FormatterMock()
 
         // WHEN
-        try CheckCIRunner.checkCommitTitle(
-            currentDirectory: nil,
-            service: serviceMock,
-            formatter: formatterMock
-        )
+        try withDependencies {
+            $0.commitTitleService = serviceMock
+            $0.checkCIFormatter = formatterMock
+        } operation: {
+            try CheckCIRunner.checkCommitTitle(currentDirectory: nil)
+        }
 
         // THEN
         XCTAssertTrue(formatterMock.successMessageCalled)
@@ -114,12 +118,12 @@ final class CommitTitleTests: XCTestCase {
         let formatterMock = FormatterMock()
 
         // WHEN
-        try CheckCIRunner.checkCommitTitle(
-            currentDirectory: nil,
-            verbose: true,
-            service: serviceMock,
-            formatter: formatterMock
-        )
+        try withDependencies {
+            $0.commitTitleService = serviceMock
+            $0.checkCIFormatter = formatterMock
+        } operation: {
+            try CheckCIRunner.checkCommitTitle(currentDirectory: nil, verbose: true)
+        }
 
         // THEN
         XCTAssertTrue(formatterMock.successMessageCalled)
@@ -136,11 +140,12 @@ final class CommitTitleTests: XCTestCase {
         // WHEN
 
         // THEN
-        XCTAssertThrowsError(try CheckCIRunner.checkCommitTitle(
-            currentDirectory: nil,
-            service: serviceMock,
-            formatter: formatterMock
-        )) { error in
+        XCTAssertThrowsError(try withDependencies {
+            $0.commitTitleService = serviceMock
+            $0.checkCIFormatter = formatterMock
+        } operation: {
+            try CheckCIRunner.checkCommitTitle(currentDirectory: nil)
+        }) { error in
             guard let error = error as? CheckCIRunnerError else {
                 XCTFail("The error is not \(CheckCIRunnerError.self)")
                 return
@@ -159,12 +164,12 @@ final class CommitTitleTests: XCTestCase {
         // WHEN
 
         // THEN
-        XCTAssertThrowsError(try CheckCIRunner.checkCommitTitle(
-            currentDirectory: nil,
-            verbose: true,
-            service: serviceMock,
-            formatter: formatterMock
-        )) { error in
+        XCTAssertThrowsError(try withDependencies {
+            $0.commitTitleService = serviceMock
+            $0.checkCIFormatter = formatterMock
+        } operation: {
+            try CheckCIRunner.checkCommitTitle(currentDirectory: nil, verbose: true)
+        }) { error in
             guard let error = error as? CheckCIRunnerError else {
                 XCTFail("The error is not \(CheckCIRunnerError.self)")
                 return
@@ -184,11 +189,12 @@ final class CommitTitleTests: XCTestCase {
         // WHEN
 
         // THEN
-        XCTAssertThrowsError(try CheckCIRunner.checkCommitTitle(
-            currentDirectory: nil,
-            service: serviceMock,
-            formatter: formatterMock
-        )) { error in
+        XCTAssertThrowsError(try withDependencies {
+            $0.commitTitleService = serviceMock
+            $0.checkCIFormatter = formatterMock
+        } operation: {
+            try CheckCIRunner.checkCommitTitle(currentDirectory: nil)
+        }) { error in
             guard let error = error as? CheckCIRunnerError else {
                 XCTFail("The error is not \(CheckCIRunnerError.self)")
                 return
@@ -207,12 +213,12 @@ final class CommitTitleTests: XCTestCase {
         // WHEN
 
         // THEN
-        XCTAssertThrowsError(try CheckCIRunner.checkCommitTitle(
-            currentDirectory: nil,
-            verbose: true,
-            service: serviceMock,
-            formatter: formatterMock
-        )) { error in
+        XCTAssertThrowsError(try withDependencies {
+            $0.commitTitleService = serviceMock
+            $0.checkCIFormatter = formatterMock
+        } operation: {
+            try CheckCIRunner.checkCommitTitle(currentDirectory: nil, verbose: true)
+        }) { error in
             guard let error = error as? CheckCIRunnerError else {
                 XCTFail("The error is not \(CheckCIRunnerError.self)")
                 return

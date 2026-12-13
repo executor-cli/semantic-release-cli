@@ -1,23 +1,16 @@
+import CascadeKit
 import ExecutorCore
 import Foundation
 import GitCommandLine
 
 struct ChangeLogServiceWithURL: ChangeLogService {
     private let url: String
-    private let semanticVersionUseCase: any SemanticVersionUseCase
-    private let markdownWriter: any MarkdownService.Writer
-    private let changeLogAuthorizedUseCase: any ChangeLogAuthorizedUseCase
+    @Dependency(\.semanticVersionUseCase) private var semanticVersionUseCase
+    @Dependency(\.markdownWriter) private var markdownWriter
+    @Dependency(\.changeLogAuthorizedUseCase) private var changeLogAuthorizedUseCase
 
-    init(
-        url: String,
-        semanticVersionUseCase: any SemanticVersionUseCase,
-        markdownWriter: any MarkdownService.Writer,
-        changeLogAuthorizedUseCase: any ChangeLogAuthorizedUseCase
-    ) {
+    init(url: String) {
         self.url = url
-        self.semanticVersionUseCase = semanticVersionUseCase
-        self.markdownWriter = markdownWriter
-        self.changeLogAuthorizedUseCase = changeLogAuthorizedUseCase
     }
 
     func createNextReleaseTag(from commits: [GitCommit], previous tag: String) throws -> String {
