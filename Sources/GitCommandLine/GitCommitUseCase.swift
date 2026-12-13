@@ -1,4 +1,3 @@
-import ExecutorCore
 import Foundation
 
 public enum GitCommitUseCaseError: Error {

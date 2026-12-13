@@ -1,5 +1,4 @@
 import CommandLineKitCompat
-import ExecutorCore
 import Foundation
 import GitCommandLine
 
@@ -42,7 +41,6 @@ struct FormatterDefault: CheckCIRunner.Formatter, Sendable {
 
     func error(message: String) {
         print("🔴 error: \(message)")
-        // fputs("🔴 error: \(message)\n", stderr)
     }
 
     func success(message: String) {

@@ -39,15 +39,3 @@ extension AbsolutePath {
         URL(fileURLWithPath: pathString)
     }
 }
-
-extension AbsolutePath {
-    /// Default export archive staging directory under the system's temp folder.
-    public static let exportArchivePath = AbsolutePath.temporary.appending(component: "exportArchive")
-}
-
-extension FileManagerProtocol {
-    /// The current working directory as an `AbsolutePath`.
-    public var currentWorkingDirectory: AbsolutePath {
-        AbsolutePath.currentWorkingDirectory
-    }
-}

@@ -3,11 +3,11 @@ import Foundation
 #if canImport(FoundationNetworking)
 import FoundationNetworking
 #endif
-import ExecutorCore
 import GitProviderModel
 import GitProviderNetwork
 import GitProviderNetworkGitlab
 import NetworkingMiddle
+import SemanticReleaseCore
 
 protocol ReleaseAPIService: Sendable {
     func createReleaseUsingAPI(

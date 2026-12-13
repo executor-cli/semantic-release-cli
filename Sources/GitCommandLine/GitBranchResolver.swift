@@ -1,5 +1,5 @@
 import CascadeKit
-import ExecutorCore
+import FileSystemKit
 import Foundation
 
 /// Resolves the branches used for a comparison, preferring CI environment variables

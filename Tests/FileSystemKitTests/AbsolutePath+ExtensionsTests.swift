@@ -1,5 +1,5 @@
 import XCTest
-@testable import ExecutorCore
+@testable import FileSystemKit
 
 final class AbsolutePathExtensionsTests: XCTestCase {
     func testConvertIntoAbsolutePathUsingDotPackageSwift() {

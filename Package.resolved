@@ -1,5 +1,5 @@
 {
-  "originHash" : "0f24b2aabf5333b88edc8c285d1d2c99f56b7b44eb674079d17818c5cef074b3",
+  "originHash" : "870b193fad74e676b3d4c4745b94cbe6d5be6afd671e7151bb70fce94d8855e0",
   "pins" : [
     {
       "identity" : "cascade-kit",
@@ -42,8 +42,8 @@
       "kind" : "remoteSourceControl",
       "location" : "https://github.com/apple/swift-collections",
       "state" : {
-        "revision" : "88754449ab766a739610b660e117762115fabc9c",
-        "version" : "1.7.6"
+        "revision" : "1fafba0208bc3daf47ecd707fc41d2f40c4337e7",
+        "version" : "1.7.7"
       }
     },
     {

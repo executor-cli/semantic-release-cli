@@ -1,6 +1,6 @@
 import CascadeKit
 import CommandLineKitCompat
-import ExecutorCore
+import FileSystemKit
 
 public protocol GitCommandService: Sendable {
     func getLastCommits(from tag: String?, currentDirectory: AbsolutePath?, verbose: Bool) throws

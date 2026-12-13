@@ -1,6 +1,7 @@
 import CascadeKit
-import ExecutorCore
+import FileSystemKit
 import Foundation
+import SemanticReleaseCore
 import XCTest
 @testable import GitCommandLine
 @testable import ReleaseKit

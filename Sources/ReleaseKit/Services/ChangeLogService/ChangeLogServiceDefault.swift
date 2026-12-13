@@ -1,7 +1,7 @@
 import CascadeKit
-import ExecutorCore
 import Foundation
 import GitCommandLine
+import SemanticReleaseCore
 
 struct ChangeLogServiceDefault: ChangeLogService {
     @Dependency(\.semanticVersionUseCase) private var semanticVersionUseCase

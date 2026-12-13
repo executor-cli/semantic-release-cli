@@ -1,5 +1,4 @@
 import CascadeKit
-import ExecutorCore
 import GitCommandLine
 import XCTest
 @testable import CheckCI

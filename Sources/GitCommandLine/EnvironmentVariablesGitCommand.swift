@@ -1,4 +1,3 @@
-import ExecutorCore
 import Foundation
 import GitProviderNetwork
 import GitProviderNetworkDetection

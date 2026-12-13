@@ -1,6 +1,7 @@
 import CascadeKit
 import CommandLineKitCompat
-import ExecutorCore
+import FileSystemKit
+import SemanticReleaseCore
 
 public protocol GitCommandSetupService: Sendable {
     func setup(

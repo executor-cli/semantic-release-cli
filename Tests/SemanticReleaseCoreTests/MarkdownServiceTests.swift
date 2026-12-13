@@ -1,5 +1,5 @@
 import Testing
-@testable import ExecutorCore
+@testable import SemanticReleaseCore
 
 struct MarkdownServiceTests {
     @Test

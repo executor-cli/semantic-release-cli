@@ -1,6 +1,6 @@
 import Foundation
 import Testing
-@testable import ExecutorCore
+@testable import FileSystemKit
 
 @Suite("FileManager.pathForCLI(withName:)")
 struct FileManagerPathForCLITests {
@@ -71,35 +71,5 @@ struct FileManagerPathForCLITests {
 
         // THEN
         #expect(path == nil)
-    }
-
-    @Test("searchPathForCLI surfaces the resolved path for an existing binary")
-    func searchPathForCLIReturnsResolvedPath() throws {
-        // GIVEN
-        let name = "ls"
-
-        // WHEN
-        let path = try fileManager.searchPathForCLI(withName: name)
-
-        // THEN
-        #expect(fileManager.fileExists(atPath: path))
-        #expect(path.hasSuffix("/\(name)"))
-    }
-
-    @Test("searchPathForCLI throws pathForCLINotFound when nothing matches")
-    func searchPathForCLIThrowsForMissingBinary() {
-        // GIVEN
-        let name = "executor-missing-\(UUID().uuidString)"
-
-        // WHEN / THEN
-        #expect {
-            try fileManager.searchPathForCLI(withName: name)
-        } throws: { error in
-            guard case let FileManagerError.pathForCLINotFound(reported) = error else {
-                return false
-            }
-
-            return reported == name
-        }
     }
 }

@@ -1,6 +1,6 @@
 import CascadeKit
 import CommandLineKitCompat
-import ExecutorCore
+import FileSystemKit
 import XCTest
 @testable import GitCommandLine
 

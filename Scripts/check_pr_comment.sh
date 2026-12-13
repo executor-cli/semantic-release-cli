@@ -7,7 +7,7 @@
 # For each selected provider the same four assertions run against a real,
 # throwaway merge/pull request, checked via that provider's comments API:
 #   1. invalid title + --post-comment → command exits non-zero AND a comment
-#      carrying the hidden marker `<!-- executor:comment:merge-request-title -->`
+#      carrying the hidden marker `<!-- semantic-release:comment:merge-request-title -->`
 #      is present.
 #   2. re-running the invalid case still leaves exactly one marked comment
 #      (delete-then-recreate, no duplicates).
@@ -67,7 +67,7 @@ if [[ -f .envrc ]]; then
 fi
 
 BINARY=".build/debug/executor"
-MARKER="<!-- executor:comment:merge-request-title -->"
+MARKER="<!-- semantic-release:comment:merge-request-title -->"
 
 # --- GitHub target ----------------------------------------------------------
 GH_API="${GITHUB_API_URL:-https://api.github.com}"

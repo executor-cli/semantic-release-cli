@@ -1,5 +1,6 @@
+import CascadeKit
 import CommandLineKitCompat
-import ExecutorCore
+import FileSystemKit
 import Foundation
 
 public protocol GitCommandExecutable: Sendable {
@@ -54,6 +55,7 @@ public enum GitCommandExecutableError: Error {
 
 struct GitCommandExecutableDefault: GitCommandExecutable {
     private let fileManager: FileManager
+    @Dependency(\.commandLineService) private var commandLineService
 
     init(fileManager: FileManager = .default) {
         self.fileManager = fileManager
@@ -72,22 +74,17 @@ struct GitCommandExecutableDefault: GitCommandExecutable {
 
         gitCommands.append(contentsOf: arguments)
 
-        let arguments = CommandArgumentHandlerArray(arguments: gitCommands)
-
         guard let path = fileManager.pathForCLI(withName: "git") else {
             throw GitCommandExecutableError.notFoundGitBinary
         }
 
-        return try CommandRunner.run(
-            path,
-            argumentHandler: arguments,
-            outputHandler: CommandOutputHandlerString(),
-            verbose: verbose
-        )
+        return try commandLineService.run(path, arguments: gitCommands, verbose: verbose)
     }
 }
 
 struct GitCommandExecutableZSH: GitCommandExecutable {
+    @Dependency(\.commandLineService) private var commandLineService
+
     func execute(
         _ arguments: [String],
         currentDirectory: AbsolutePath?,
@@ -101,12 +98,6 @@ struct GitCommandExecutableZSH: GitCommandExecutable {
 
         gitCommands.append(contentsOf: arguments)
 
-        let arguments = CommandArgumentHandlerArray(arguments: gitCommands)
-
-        return try CommandRunner.runZsh(
-            arguments,
-            outputHandler: CommandOutputHandlerString(),
-            verbose: verbose
-        )
+        return try commandLineService.runZsh(gitCommands, verbose: verbose)
     }
 }
