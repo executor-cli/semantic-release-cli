@@ -22,9 +22,9 @@ extension DependencyValues {
     }
 }
 
-/// Registers the `ExecutorCore` services in cascade-kit.
-public enum ExecutorCorePlugin {
-    /// Writes every `ExecutorCore` key to its live value.
+/// Registers the `SemanticReleaseCore` services in cascade-kit.
+public enum SemanticReleaseCorePlugin {
+    /// Writes every `SemanticReleaseCore` key to its live value.
     /// - Parameter values: The dependency values to register into.
     public static func register(in values: inout DependencyValues) {
         values.printer = PrinterKey.liveValue

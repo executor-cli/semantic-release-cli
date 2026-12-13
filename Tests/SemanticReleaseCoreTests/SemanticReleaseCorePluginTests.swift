@@ -1,12 +1,12 @@
 import CascadeKit
 import Testing
-@testable import ExecutorCore
+@testable import SemanticReleaseCore
 
 private struct PrinterMock: Printer {
     func print(_ string: String) {}
 }
 
-struct ExecutorCorePluginTests {
+struct SemanticReleaseCorePluginTests {
     @Test
     func printer_resolvesTheOverride() {
         withDependencies {

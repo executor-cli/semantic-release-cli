@@ -1,4 +1,3 @@
-import ExecutorCore
 import GitCommandLine
 import XCTest
 @testable import ReleaseKit

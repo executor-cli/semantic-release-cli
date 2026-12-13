@@ -1,6 +1,6 @@
 import CascadeKit
 import CommandLineKitCompat
-import ExecutorCore
+import FileSystemKit
 
 /// An enum responsible for executing Git command-line operations.
 public enum GitCommandLineRunner: Sendable {

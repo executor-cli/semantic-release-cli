@@ -1,7 +1,7 @@
 import CascadeKit
-import ExecutorCore
 import Foundation
 import GitCommandLine
+import SemanticReleaseCore
 
 struct ChangeLogServiceWithURL: ChangeLogService {
     private let url: String

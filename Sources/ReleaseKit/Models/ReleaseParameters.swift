@@ -1,4 +1,4 @@
-import ExecutorCore
+import FileSystemKit
 import Foundation
 
 /// Parameters required to interact with releases in a project.

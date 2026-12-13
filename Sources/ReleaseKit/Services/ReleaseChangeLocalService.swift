@@ -1,7 +1,8 @@
 import CascadeKit
-import ExecutorCore
+import FileSystemKit
 import Foundation
 import GitCommandLine
+import SemanticReleaseCore
 
 protocol ReleaseChangeLocalService: Sendable {
     func writeReleaseNote(

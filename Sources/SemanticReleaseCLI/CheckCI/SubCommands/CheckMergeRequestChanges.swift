@@ -1,6 +1,5 @@
 import ArgumentParser
 import CascadeKit
-import ExecutorCore
 import Foundation
 import GitCommandLine
 import LoggingKitCompat

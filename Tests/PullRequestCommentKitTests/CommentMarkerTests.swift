@@ -6,7 +6,7 @@ struct CommentMarkerTests {
     @Test
     func token_embedsTheIdentifierRawValue() {
         let marker = CommentMarker(identifier: .coverage)
-        #expect(marker.token == "<!-- executor:comment:coverage -->")
+        #expect(marker.token == "<!-- semantic-release:comment:coverage -->")
     }
 
     @Test

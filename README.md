@@ -40,7 +40,7 @@ hosted on GitLab, so resolving needs access to them.
 | `ReleaseKit` | Next version, changelog, release commit and provider release |
 | `GitCommandLine` | Git commands and CI environment variables |
 | `PullRequestCommentKit` | Posts and replaces merge/pull request comments |
-| `ExecutorCore`, `CommandLineKitCompat`, `LoggingKitCompat` | Copied from executor; shared until they get their own package |
+| `SemanticReleaseCore`, `CommandLineKitCompat`, `LoggingKitCompat` | Copied from executor; shared until they get their own package |
 
 Each module that builds services registers them in a `<Module>Plugin` (for example `ReleaseKitPlugin`) with
 [cascade-kit](https://github.com/amine2233/cascade-kit). The `semantic-release` executable assembles all the plugins

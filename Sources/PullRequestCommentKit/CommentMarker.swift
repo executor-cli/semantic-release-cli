@@ -1,4 +1,5 @@
 import GitProviderModel
+import SemanticReleaseCore
 
 /// Embeds and detects an invisible marker that ties a comment to a ``CommentIdentifier``.
 ///
@@ -11,7 +12,7 @@ struct CommentMarker {
 
     /// The hidden token written into and matched against the comment body.
     var token: String {
-        "<!-- executor:comment:\(identifier.rawValue) -->"
+        CommentMarkerFormat.token(for: identifier.rawValue)
     }
 
     /// Wraps a markdown body with the hidden marker, the decorated kind heading, and an

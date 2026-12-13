@@ -1,6 +1,5 @@
 import CascadeKit
 import CommandLineKitCompat
-import ExecutorCore
 import Foundation
 import GitCommandLine
 

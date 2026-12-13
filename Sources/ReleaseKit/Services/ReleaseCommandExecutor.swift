@@ -1,7 +1,8 @@
 import CascadeKit
 import CommandLineKitCompat
-import ExecutorCore
+import FileSystemKit
 import Foundation
+import SemanticReleaseCore
 
 public protocol ReleaseCommandExecutor: Sendable {
     /// Runs a release hook.
@@ -25,6 +26,7 @@ public protocol ReleaseCommandExecutor: Sendable {
 struct ReleaseCommandExecutorDefault: ReleaseCommandExecutor {
     private let fileManager: FileManagerProtocol
     @Dependency(\.printer) private var printer
+    @Dependency(\.commandLineService) private var commandLineService
 
     init(fileManager: FileManagerProtocol = FileManager.default) {
         self.fileManager = fileManager
@@ -49,14 +51,7 @@ struct ReleaseCommandExecutorDefault: ReleaseCommandExecutor {
         let command = currentDirectory
             .map { "cd \(shellQuoted($0.pathString)) && \(script)" } ?? script
 
-        let arguments = CommandArgumentHandlerArray(arguments: ["-c", command])
-
-        let commandResult = try CommandRunner.run(
-            path,
-            argumentHandler: arguments,
-            outputHandler: CommandOutputHandlerString(),
-            verbose: verbose
-        )
+        let commandResult = try commandLineService.run(path, arguments: ["-c", command], verbose: verbose)
         if verbose {
             printer.print(commandResult)
         }

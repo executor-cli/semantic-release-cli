@@ -31,11 +31,12 @@ let package = Package(
                 .product(name: "ArgumentParser", package: "swift-argument-parser"),
                 .target(name: "CheckCI"),
                 .target(name: "CommandLineKitCompat"),
-                .target(name: "ExecutorCore"),
+                .target(name: "FileSystemKit"),
                 .target(name: "GitCommandLine"),
                 .target(name: "LoggingKitCompat"),
                 .target(name: "PullRequestCommentKit"),
                 .target(name: "ReleaseKit"),
+                .target(name: "SemanticReleaseCore"),
                 .product(name: "TextTable", package: "TextTable")
             ],
             swiftSettings: [
@@ -45,17 +46,39 @@ let package = Package(
         .target(
             name: "CommandLineKitCompat",
             dependencies: [
+                .product(name: "CascadeKit", package: "cascade-kit"),
                 .product(name: "CommandLineKit", package: "swift-command-line-kit")
             ]
         ),
         .testTarget(
             name: "CommandLineKitCompatTests",
-            dependencies: [.target(name: "CommandLineKitCompat")]
+            dependencies: [
+                .target(name: "CommandLineKitCompat"),
+                .product(name: "CascadeKit", package: "cascade-kit")
+            ]
         ),
         .target(
-            name: "ExecutorCore",
+            name: "SemanticReleaseCore",
             dependencies: [
-                .product(name: "CascadeKit", package: "cascade-kit"),
+                .product(name: "CascadeKit", package: "cascade-kit")
+            ],
+            swiftSettings: [
+                .swiftLanguageMode(.v5)
+            ]
+        ),
+        .testTarget(
+            name: "SemanticReleaseCoreTests",
+            dependencies: [
+                .target(name: "SemanticReleaseCore"),
+                .product(name: "CascadeKit", package: "cascade-kit")
+            ],
+            swiftSettings: [
+                .swiftLanguageMode(.v5)
+            ]
+        ),
+        .target(
+            name: "FileSystemKit",
+            dependencies: [
                 .product(name: "Path", package: "Path")
             ],
             swiftSettings: [
@@ -63,11 +86,8 @@ let package = Package(
             ]
         ),
         .testTarget(
-            name: "ExecutorCoreTests",
-            dependencies: [
-                .target(name: "ExecutorCore"),
-                .product(name: "CascadeKit", package: "cascade-kit")
-            ],
+            name: "FileSystemKitTests",
+            dependencies: [.target(name: "FileSystemKit")],
             swiftSettings: [
                 .swiftLanguageMode(.v5)
             ]
@@ -76,10 +96,11 @@ let package = Package(
             name: "LoggingKitCompat",
             dependencies: [
                 .product(name: "CascadeKit", package: "cascade-kit"),
-                .target(name: "ExecutorCore"),
+                .target(name: "SemanticReleaseCore"),
                 .product(name: "LoggerKit", package: "swift-logger-kit"),
                 .product(name: "LoggerKitSyslog", package: "swift-logger-kit"),
-                .product(name: "LoggerKitStderr", package: "swift-logger-kit")
+                .product(name: "LoggerKitStderr", package: "swift-logger-kit"),
+                .target(name: "FileSystemKit")
             ]
         ),
         .target(
@@ -91,7 +112,8 @@ let package = Package(
                 .product(name: "GitProviderNetworkDetection", package: "swift-git-provider-kit"),
                 .product(name: "GitProviderNetworkGitlab", package: "swift-git-provider-kit"),
                 .product(name: "GitProviderNetworkGithub", package: "swift-git-provider-kit"),
-                .target(name: "ExecutorCore")
+                .target(name: "SemanticReleaseCore"),
+                .target(name: "FileSystemKit")
             ]
         ),
         .testTarget(
@@ -107,7 +129,8 @@ let package = Package(
                 .product(name: "CascadeKit", package: "cascade-kit"),
                 .target(name: "CommandLineKitCompat"),
                 .target(name: "GitCommandLine"),
-                .target(name: "ExecutorCore")
+                .target(name: "SemanticReleaseCore"),
+                .target(name: "FileSystemKit")
             ]
         ),
         .testTarget(
@@ -126,7 +149,8 @@ let package = Package(
                 .target(name: "GitCommandLine"),
                 .product(name: "GitProviderModel", package: "swift-git-provider-kit"),
                 .product(name: "Yams", package: "Yams"),
-                .product(name: "Validation", package: "Validation")
+                .product(name: "Validation", package: "Validation"),
+                .target(name: "FileSystemKit")
             ]
         ),
         .testTarget(
@@ -150,7 +174,7 @@ let package = Package(
                 .product(name: "GitProviderNetworkGitlab", package: "swift-git-provider-kit"),
                 .product(name: "GitProviderNetworkGithub", package: "swift-git-provider-kit"),
                 .target(name: "LoggingKitCompat"),
-                .target(name: "ExecutorCore")
+                .target(name: "SemanticReleaseCore")
             ]
         ),
         .testTarget(

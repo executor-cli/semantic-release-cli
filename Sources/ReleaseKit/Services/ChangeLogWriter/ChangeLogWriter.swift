@@ -1,4 +1,4 @@
-import ExecutorCore
+import FileSystemKit
 import Foundation
 
 protocol ChangeLogWriter: Sendable {

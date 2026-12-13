@@ -31,24 +31,6 @@ public protocol FileManagerProtocol: Sendable {
     func pathForCLI(withName name: String) -> String?
 }
 
-extension FileManagerProtocol {
-    /// Resolves a CLI tool by name or throws when no candidate path exists.
-    /// - Parameter name: Executable name to look up via ``pathForCLI(withName:)``.
-    /// - Returns: Absolute path to the located CLI tool.
-    /// - Throws: ``FileManagerError/pathForCLINotFound(_:)`` when no candidate path matches.
-    public func searchPathForCLI(withName name: String) throws -> String {
-        guard let path = pathForCLI(withName: name) else {
-            throw FileManagerError.pathForCLINotFound(name)
-        }
-
-        return path
-    }
-}
-
-public enum FileManagerError: Error {
-    case pathForCLINotFound(String)
-}
-
 extension FileManager: @retroactive @unchecked Sendable {}
 extension FileManager: FileManagerProtocol {}
 
