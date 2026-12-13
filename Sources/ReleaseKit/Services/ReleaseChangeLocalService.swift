@@ -1,3 +1,4 @@
+import CascadeKit
 import ExecutorCore
 import Foundation
 import GitCommandLine
@@ -15,55 +16,14 @@ protocol ReleaseChangeLocalService: Sendable {
     ) throws
 }
 
-enum ReleaseChangeLocalServiceFactory: Sendable {
-    static func make(
-        gitService: any GitCommandService,
-        gitSetupService: any GitCommandSetupService,
-        printer: any Printer
-    ) -> any ReleaseChangeLocalService {
-        let releaseCommandExecutor = ReleaseKitFactory.makeReleaseCommandExecutor(printer: printer)
-        let semanticVersionUseCase = SemanticVersionUseCaseDefault()
-        let changeLogWriter = ChangeLogWriterDefault(fileManager: FileManager.default)
-        let changeLogTitleUseCase = ChangeLogTitleUseCaseDefault()
-
-        return ReleaseLocalServiceDefault(
-            gitService: gitService,
-            releaseCommandExecutor: releaseCommandExecutor,
-            semanticVersionUseCase: semanticVersionUseCase,
-            changeLogWriter: changeLogWriter,
-            changeLogTitleUseCase: changeLogTitleUseCase,
-            printer: printer,
-            gitSetupService: gitSetupService
-        )
-    }
-}
-
 struct ReleaseLocalServiceDefault: ReleaseChangeLocalService {
-    private let gitService: any GitCommandService
-    private let releaseCommandExecutor: any ReleaseCommandExecutor
-    private let semanticVersionUseCase: any SemanticVersionUseCase
-    private let changeLogWriter: any ChangeLogWriter
-    private let changeLogTitleUseCase: any ChangeLogTitleUseCase
-    private let printer: any Printer
-    private let gitSetupService: any GitCommandSetupService
-
-    init(
-        gitService: any GitCommandService,
-        releaseCommandExecutor: any ReleaseCommandExecutor,
-        semanticVersionUseCase: any SemanticVersionUseCase,
-        changeLogWriter: any ChangeLogWriter,
-        changeLogTitleUseCase: any ChangeLogTitleUseCase,
-        printer: any Printer,
-        gitSetupService: any GitCommandSetupService
-    ) {
-        self.gitService = gitService
-        self.releaseCommandExecutor = releaseCommandExecutor
-        self.semanticVersionUseCase = semanticVersionUseCase
-        self.changeLogWriter = changeLogWriter
-        self.changeLogTitleUseCase = changeLogTitleUseCase
-        self.printer = printer
-        self.gitSetupService = gitSetupService
-    }
+    @Dependency(\.gitService) private var gitService
+    @Dependency(\.releaseCommandExecutor) private var releaseCommandExecutor
+    @Dependency(\.semanticVersionUseCase) private var semanticVersionUseCase
+    @Dependency(\.changeLogWriter) private var changeLogWriter
+    @Dependency(\.changeLogTitleUseCase) private var changeLogTitleUseCase
+    @Dependency(\.printer) private var printer
+    @Dependency(\.gitSetupService) private var gitSetupService
 
     func writeReleaseNote(
         manifest: Manifest,

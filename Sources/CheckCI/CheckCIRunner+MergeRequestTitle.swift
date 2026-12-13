@@ -1,3 +1,4 @@
+import CascadeKit
 import CommandLineKitCompat
 import ExecutorCore
 import Foundation
@@ -56,30 +57,11 @@ public enum MergeRequestTitle: Sendable {
             }
         }
     }
-
-    /// A factory providing default implementations of services and formatters used for merge request title
-    /// checking.
-    public enum Factory: Sendable {
-        /// Returns the default implementation of the `MergeRequestTitle.Services` protocol.
-        ///
-        /// - Returns: An instance conforming to `MergeRequestTitle.Services`.
-        public static func `default`(
-            environmentVariablesGitCommand: any EnvironmentVariablesGitCommand
-        ) -> any Services {
-            MergeRequestTitleServiceDefault(
-                environmentVariablesGitCommand: environmentVariablesGitCommand
-            )
-        }
-    }
 }
 
 /// The default implementation of `MergeRequestTitle.Services` used to retrieve the merge request title.
 struct MergeRequestTitleServiceDefault: MergeRequestTitle.Services, Sendable {
-    private let environmentVariablesGitCommand: any EnvironmentVariablesGitCommand
-
-    init(environmentVariablesGitCommand: any EnvironmentVariablesGitCommand) {
-        self.environmentVariablesGitCommand = environmentVariablesGitCommand
-    }
+    @Dependency(\.environmentVariablesGitCommand) private var environmentVariablesGitCommand
 
     /// Retrieves the merge request title from the environment variable `CI_MERGE_REQUEST_TITLE`.
     ///
@@ -110,11 +92,6 @@ extension CheckCIRunner {
     ///
     /// - Parameters:
     ///   - verbose: If `true`, provides detailed logging output through the provided formatter.
-    ///   - mergeRequestTitleService: A service conforming to `MergeRequestTitle.Services` responsible for
-    /// retrieving the
-    /// title. Defaults to the GitLab CI service.
-    ///   - formatter: A formatter to handle success, error, and info messages. Defaults to a basic console
-    /// formatter.
     ///
     /// - Throws:
     ///   - `CheckCIRunnerError.notRespectGitCommitConvention` if the title does not conform to the
@@ -122,10 +99,10 @@ extension CheckCIRunner {
     ///   - `CheckCIRunnerError.notFoundCiMergeRequestTitle` if the environment variable is missing.
     ///   - `CheckCIRunnerError.service` for unknown service-related errors.
     public static func checkMergeRequestTitle(
-        verbose: Bool = false,
-        mergeRequestTitleService: any MergeRequestTitle.Services,
-        formatter: any CheckCIRunner.Formatter = CheckCIRunner.Factory.defaultFormatter()
+        verbose: Bool = false
     ) throws {
+        @Dependency(\.mergeRequestTitleService) var mergeRequestTitleService
+        @Dependency(\.checkCIFormatter) var formatter
         let regex = try Regex(
             "^(?<emoji>[\\p{Emoji}\\uFE0F\\u200D]+\\s*)?(?<type>build|chore|ci|docs|feat|fix|perf|refactor|revert|style|test)(?<scope>\\([\\w\\d-]*\\)?((?=:\\s)|(?=!:\\s)))?(?<breaking>!)?(?<subject>:\\s.*)?|^(?<merge>Merge [\\w\\d\\h\\-$?]*)|^(?<initial>Initial commit)"
         )

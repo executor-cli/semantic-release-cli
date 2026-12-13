@@ -1,3 +1,4 @@
+import CascadeKit
 import ExecutorCore
 import Foundation
 import LoggerKit
@@ -63,7 +64,8 @@ public enum LoggingWrapperFactory {
             line: line
         )
 
-        return LoggerWrapperDefault(appLogger: AppLoggerDefault.shared)
+        @Dependency(\.loggerWrapper) var loggerWrapper
+        return loggerWrapper
     }
 }
 

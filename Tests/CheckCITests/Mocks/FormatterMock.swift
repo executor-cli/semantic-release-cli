@@ -1,7 +1,7 @@
 import XCTest
 @testable import CheckCI
 
-final class FormatterMock: CheckCIRunner.Formatter {
+final class FormatterMock: CheckCIRunner.Formatter, @unchecked Sendable {
     // MARK: - info
 
     var infoMessageCallsCount = 0

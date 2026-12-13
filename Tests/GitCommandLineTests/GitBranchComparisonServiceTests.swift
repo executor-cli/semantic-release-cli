@@ -1,3 +1,4 @@
+import CascadeKit
 import ExecutorCore
 import XCTest
 @testable import GitCommandLine
@@ -33,11 +34,15 @@ final class GitBranchComparisonServiceTests: XCTestCase {
     func test_given_existing_branches_when_compare_then_runs_two_dot_name_status_diff() throws {
         let mock = GitCommandExecutableMock()
         mock.closure = DiffOutput.allRefsExist("")
-        let sut = GitCommandLine.Factory.buildGitBranchComparisonService(executor: mock)
+        try withDependencies {
+            $0.gitExecutable = mock
+        } operation: {
+            let sut = GitBranchComparisonServiceDefault()
 
-        _ = try sut.compare(source: "feature", target: "main", currentDirectory: nil, verbose: false)
+            _ = try sut.compare(source: "feature", target: "main", currentDirectory: nil, verbose: false)
 
-        XCTAssertTrue(mock.receivedArguments.contains(["diff", "--name-status", "-M", "main..feature"]))
+            XCTAssertTrue(mock.receivedArguments.contains(["diff", "--name-status", "-M", "main..feature"]))
+        }
     }
 
     func test_given_target_missing_locally_when_compare_then_falls_back_to_origin_ref() throws {
@@ -52,16 +57,20 @@ final class GitBranchComparisonServiceTests: XCTestCase {
             default: return ""
             }
         }
-        let sut = GitCommandLine.Factory.buildGitBranchComparisonService(executor: mock)
+        try withDependencies {
+            $0.gitExecutable = mock
+        } operation: {
+            let sut = GitBranchComparisonServiceDefault()
 
-        _ = try sut.compare(source: "feature", target: "main", currentDirectory: nil, verbose: false)
+            _ = try sut.compare(source: "feature", target: "main", currentDirectory: nil, verbose: false)
 
-        XCTAssertTrue(mock.receivedArguments.contains([
-            "diff",
-            "--name-status",
-            "-M",
-            "origin/main..feature"
-        ]))
+            XCTAssertTrue(mock.receivedArguments.contains([
+                "diff",
+                "--name-status",
+                "-M",
+                "origin/main..feature"
+            ]))
+        }
     }
 
     func test_given_detached_head_source_when_compare_then_falls_back_to_head() throws {
@@ -76,11 +85,15 @@ final class GitBranchComparisonServiceTests: XCTestCase {
             default: return ""
             }
         }
-        let sut = GitCommandLine.Factory.buildGitBranchComparisonService(executor: mock)
+        try withDependencies {
+            $0.gitExecutable = mock
+        } operation: {
+            let sut = GitBranchComparisonServiceDefault()
 
-        _ = try sut.compare(source: "chore/x", target: "main", currentDirectory: nil, verbose: false)
+            _ = try sut.compare(source: "chore/x", target: "main", currentDirectory: nil, verbose: false)
 
-        XCTAssertTrue(mock.receivedArguments.contains(["diff", "--name-status", "-M", "main..HEAD"]))
+            XCTAssertTrue(mock.receivedArguments.contains(["diff", "--name-status", "-M", "main..HEAD"]))
+        }
     }
 
     func test_given_name_status_output_when_compare_then_categorizes_changes() throws {
@@ -91,38 +104,60 @@ final class GitBranchComparisonServiceTests: XCTestCase {
             "D\tdeleted.txt",
             "R100\told.swift\tnew.swift"
         ].joined(separator: "\n"))
-        let sut = GitCommandLine.Factory.buildGitBranchComparisonService(executor: mock)
+        try withDependencies {
+            $0.gitExecutable = mock
+        } operation: {
+            let sut = GitBranchComparisonServiceDefault()
 
-        let result = try sut.compare(source: "feature", target: "main", currentDirectory: nil, verbose: false)
+            let result = try sut.compare(
+                source: "feature",
+                target: "main",
+                currentDirectory: nil,
+                verbose: false
+            )
 
-        XCTAssertEqual(result.source, "feature")
-        XCTAssertEqual(result.target, "main")
-        XCTAssertEqual(result.changes.count, 4)
-        XCTAssertEqual(result.added.map(\.path), ["added.txt"])
-        XCTAssertEqual(result.modified.map(\.path), ["modified.swift"])
-        XCTAssertEqual(result.deleted.map(\.path), ["deleted.txt"])
-        XCTAssertEqual(result.renamed.first?.originalPath, "old.swift")
-        XCTAssertEqual(result.renamed.first?.path, "new.swift")
+            XCTAssertEqual(result.source, "feature")
+            XCTAssertEqual(result.target, "main")
+            XCTAssertEqual(result.changes.count, 4)
+            XCTAssertEqual(result.added.map(\.path), ["added.txt"])
+            XCTAssertEqual(result.modified.map(\.path), ["modified.swift"])
+            XCTAssertEqual(result.deleted.map(\.path), ["deleted.txt"])
+            XCTAssertEqual(result.renamed.first?.originalPath, "old.swift")
+            XCTAssertEqual(result.renamed.first?.path, "new.swift")
+        }
     }
 
     func test_given_malformed_lines_when_compare_then_skips_them() throws {
         let mock = GitCommandExecutableMock()
         mock.closure = DiffOutput
             .allRefsExist(["A\tgood.txt", "garbage-without-tab", ""].joined(separator: "\n"))
-        let sut = GitCommandLine.Factory.buildGitBranchComparisonService(executor: mock)
+        try withDependencies {
+            $0.gitExecutable = mock
+        } operation: {
+            let sut = GitBranchComparisonServiceDefault()
 
-        let result = try sut.compare(source: "feature", target: "main", currentDirectory: nil, verbose: false)
+            let result = try sut.compare(
+                source: "feature",
+                target: "main",
+                currentDirectory: nil,
+                verbose: false
+            )
 
-        XCTAssertEqual(result.changes.map(\.path), ["good.txt"])
+            XCTAssertEqual(result.changes.map(\.path), ["good.txt"])
+        }
     }
 
     func test_given_empty_output_when_compare_then_returns_empty_comparison() throws {
         let mock = GitCommandExecutableMock()
         mock.closure = DiffOutput.allRefsExist("")
-        let sut = GitCommandLine.Factory.buildGitBranchComparisonService(executor: mock)
+        try withDependencies {
+            $0.gitExecutable = mock
+        } operation: {
+            let sut = GitBranchComparisonServiceDefault()
 
-        let result = try sut.compare(source: "a", target: "b", currentDirectory: nil, verbose: false)
+            let result = try sut.compare(source: "a", target: "b", currentDirectory: nil, verbose: false)
 
-        XCTAssertTrue(result.changes.isEmpty)
+            XCTAssertTrue(result.changes.isEmpty)
+        }
     }
 }

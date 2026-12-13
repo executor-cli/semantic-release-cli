@@ -17,7 +17,7 @@ public enum CheckCIRunnerError: Error, Equatable, Sendable {
 /// A utility responsible for checking CI compliance, such as verifying commit message conventions.
 public enum CheckCIRunner: Sendable {
     /// A protocol defining formatting methods for different message types.
-    public protocol Formatter {
+    public protocol Formatter: Sendable {
         /// Displays an informational message.
         ///
         /// - Parameter message: The informational message to be logged.
@@ -32,16 +32,6 @@ public enum CheckCIRunner: Sendable {
         ///
         /// - Parameter message: The success message to be logged.
         func success(message: String)
-    }
-
-    /// A factory providing default implementations of services and formatters used for commit title checking.
-    public enum Factory {
-        /// Returns the default implementation of the `CommitTitle.Formatter` protocol.
-        ///
-        /// - Returns: An instance conforming to `CommitTitle.Formatter`.
-        public static func defaultFormatter() -> any Formatter {
-            FormatterDefault()
-        }
     }
 }
 

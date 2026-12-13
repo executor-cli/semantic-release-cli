@@ -41,12 +41,6 @@ public enum MarkdownService: Sendable {
         }
     }
 
-    public enum Factory {
-        public static func makeDefault() -> any Writer {
-            WriterDefault()
-        }
-    }
-
     struct WriterDefault: Writer, Sendable {
         private let content: [String]
 

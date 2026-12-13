@@ -1,3 +1,4 @@
+import CascadeKit
 import ExecutorCore
 import GitCommandLine
 import XCTest
@@ -80,10 +81,12 @@ final class MergeRequestTitleTests: XCTestCase {
         let formatterMock = FormatterMock()
 
         // WHEN
-        try CheckCIRunner.checkMergeRequestTitle(
-            mergeRequestTitleService: serviceMock,
-            formatter: formatterMock
-        )
+        try withDependencies {
+            $0.mergeRequestTitleService = serviceMock
+            $0.checkCIFormatter = formatterMock
+        } operation: {
+            try CheckCIRunner.checkMergeRequestTitle()
+        }
 
         // THEN
         XCTAssertTrue(formatterMock.successMessageCalled)
@@ -96,10 +99,12 @@ final class MergeRequestTitleTests: XCTestCase {
         let formatterMock = FormatterMock()
 
         // WHEN
-        try CheckCIRunner.checkMergeRequestTitle(
-            mergeRequestTitleService: serviceMock,
-            formatter: formatterMock
-        )
+        try withDependencies {
+            $0.mergeRequestTitleService = serviceMock
+            $0.checkCIFormatter = formatterMock
+        } operation: {
+            try CheckCIRunner.checkMergeRequestTitle()
+        }
 
         // THEN
         XCTAssertTrue(formatterMock.successMessageCalled)
@@ -112,10 +117,12 @@ final class MergeRequestTitleTests: XCTestCase {
         let formatterMock = FormatterMock()
 
         // WHEN
-        try CheckCIRunner.checkMergeRequestTitle(
-            mergeRequestTitleService: serviceMock,
-            formatter: formatterMock
-        )
+        try withDependencies {
+            $0.mergeRequestTitleService = serviceMock
+            $0.checkCIFormatter = formatterMock
+        } operation: {
+            try CheckCIRunner.checkMergeRequestTitle()
+        }
 
         // THEN
         XCTAssertTrue(formatterMock.successMessageCalled)
@@ -128,11 +135,12 @@ final class MergeRequestTitleTests: XCTestCase {
         let formatterMock = FormatterMock()
 
         // WHEN
-        try CheckCIRunner.checkMergeRequestTitle(
-            verbose: true,
-            mergeRequestTitleService: serviceMock,
-            formatter: formatterMock
-        )
+        try withDependencies {
+            $0.mergeRequestTitleService = serviceMock
+            $0.checkCIFormatter = formatterMock
+        } operation: {
+            try CheckCIRunner.checkMergeRequestTitle(verbose: true)
+        }
 
         // THEN
         XCTAssertTrue(formatterMock.successMessageCalled)
@@ -149,10 +157,12 @@ final class MergeRequestTitleTests: XCTestCase {
         // WHEN
 
         // THEN
-        XCTAssertThrowsError(try CheckCIRunner.checkMergeRequestTitle(
-            mergeRequestTitleService: serviceMock,
-            formatter: formatterMock
-        )) { error in
+        XCTAssertThrowsError(try withDependencies {
+            $0.mergeRequestTitleService = serviceMock
+            $0.checkCIFormatter = formatterMock
+        } operation: {
+            try CheckCIRunner.checkMergeRequestTitle()
+        }) { error in
             guard let error = error as? CheckCIRunnerError else {
                 XCTFail("The error is not \(CheckCIRunnerError.self)")
                 return
@@ -171,11 +181,12 @@ final class MergeRequestTitleTests: XCTestCase {
         // WHEN
 
         // THEN
-        XCTAssertThrowsError(try CheckCIRunner.checkMergeRequestTitle(
-            verbose: true,
-            mergeRequestTitleService: serviceMock,
-            formatter: formatterMock
-        )) { error in
+        XCTAssertThrowsError(try withDependencies {
+            $0.mergeRequestTitleService = serviceMock
+            $0.checkCIFormatter = formatterMock
+        } operation: {
+            try CheckCIRunner.checkMergeRequestTitle(verbose: true)
+        }) { error in
             guard let error = error as? CheckCIRunnerError else {
                 XCTFail("The error is not \(CheckCIRunnerError.self)")
                 return
@@ -196,10 +207,12 @@ final class MergeRequestTitleTests: XCTestCase {
         // WHEN
 
         // THEN
-        XCTAssertThrowsError(try CheckCIRunner.checkMergeRequestTitle(
-            mergeRequestTitleService: serviceMock,
-            formatter: formatterMock
-        )) { error in
+        XCTAssertThrowsError(try withDependencies {
+            $0.mergeRequestTitleService = serviceMock
+            $0.checkCIFormatter = formatterMock
+        } operation: {
+            try CheckCIRunner.checkMergeRequestTitle()
+        }) { error in
             guard let error = error as? CheckCIRunnerError else {
                 XCTFail("The error is not \(CheckCIRunnerError.self)")
                 return
@@ -219,11 +232,12 @@ final class MergeRequestTitleTests: XCTestCase {
         // WHEN
 
         // THEN
-        XCTAssertThrowsError(try CheckCIRunner.checkMergeRequestTitle(
-            verbose: true,
-            mergeRequestTitleService: serviceMock,
-            formatter: formatterMock
-        )) { error in
+        XCTAssertThrowsError(try withDependencies {
+            $0.mergeRequestTitleService = serviceMock
+            $0.checkCIFormatter = formatterMock
+        } operation: {
+            try CheckCIRunner.checkMergeRequestTitle(verbose: true)
+        }) { error in
             guard let error = error as? CheckCIRunnerError else {
                 XCTFail("The error is not \(CheckCIRunnerError.self)")
                 return
@@ -242,10 +256,12 @@ final class MergeRequestTitleTests: XCTestCase {
         let formatterMock = FormatterMock()
 
         // WHEN
-        XCTAssertThrowsError(try CheckCIRunner.checkMergeRequestTitle(
-            mergeRequestTitleService: serviceMock,
-            formatter: formatterMock
-        ))
+        XCTAssertThrowsError(try withDependencies {
+            $0.mergeRequestTitleService = serviceMock
+            $0.checkCIFormatter = formatterMock
+        } operation: {
+            try CheckCIRunner.checkMergeRequestTitle()
+        })
 
         // THEN — the guidance is printed even without --verbose
         XCTAssertEqual(
@@ -262,54 +278,62 @@ final class MergeRequestTitleTests: XCTestCase {
 
     func test_given_environment_title_when_default_service_then_returns_title() throws {
         // GIVEN
-        let service = MergeRequestTitle.Factory.default(
-            environmentVariablesGitCommand: EnvironmentVariablesGitCommandMock(
+        try withDependencies {
+            $0.environmentVariablesGitCommand = EnvironmentVariablesGitCommandMock(
                 gitRequestTitle: "feat: Add new feature"
             )
-        )
+        } operation: {
+            let service = MergeRequestTitleServiceDefault()
 
-        // WHEN
-        let title = try service.getMergeRequestTitle()
+            // WHEN
+            let title = try service.getMergeRequestTitle()
 
-        // THEN
-        XCTAssertEqual(title, "feat: Add new feature")
+            // THEN
+            XCTAssertEqual(title, "feat: Add new feature")
+        }
     }
 
     func test_given_no_environment_title_when_default_service_then_throws() throws {
         // GIVEN
-        let service = MergeRequestTitle.Factory.default(
-            environmentVariablesGitCommand: EnvironmentVariablesGitCommandMock(gitRequestTitle: nil)
-        )
+        try withDependencies {
+            $0.environmentVariablesGitCommand = EnvironmentVariablesGitCommandMock(gitRequestTitle: nil)
+        } operation: {
+            let service = MergeRequestTitleServiceDefault()
 
-        // WHEN
+            // WHEN
 
-        // THEN
-        XCTAssertThrowsError(try service.getMergeRequestTitle()) { error in
-            guard let error = error as? MergeRequestTitle.ServicesError else {
-                XCTFail("The error is not \(MergeRequestTitle.ServicesError.self)")
-                return
+            // THEN
+            XCTAssertThrowsError(try service.getMergeRequestTitle()) { error in
+                guard let error = error as? MergeRequestTitle.ServicesError else {
+                    XCTFail("The error is not \(MergeRequestTitle.ServicesError.self)")
+                    return
+                }
+
+                XCTAssertEqual(error, .failedToGetMergeRequestTitle)
             }
-
-            XCTAssertEqual(error, .failedToGetMergeRequestTitle)
         }
     }
 
     func test_given_environment_title_when_check_merge_request_title_then_return_success() throws {
         // GIVEN
-        let service = MergeRequestTitle.Factory.default(
-            environmentVariablesGitCommand: EnvironmentVariablesGitCommandMock(
+        try withDependencies {
+            $0.environmentVariablesGitCommand = EnvironmentVariablesGitCommandMock(
                 gitRequestTitle: "fix(EXEC-1): repair thing"
             )
-        )
-        let formatterMock = FormatterMock()
+        } operation: {
+            let service = MergeRequestTitleServiceDefault()
+            let formatterMock = FormatterMock()
 
-        // WHEN
-        try CheckCIRunner.checkMergeRequestTitle(
-            mergeRequestTitleService: service,
-            formatter: formatterMock
-        )
+            // WHEN
+            try withDependencies {
+                $0.mergeRequestTitleService = service
+                $0.checkCIFormatter = formatterMock
+            } operation: {
+                try CheckCIRunner.checkMergeRequestTitle()
+            }
 
-        // THEN
-        XCTAssertTrue(formatterMock.successMessageCalled)
+            // THEN
+            XCTAssertTrue(formatterMock.successMessageCalled)
+        }
     }
 }

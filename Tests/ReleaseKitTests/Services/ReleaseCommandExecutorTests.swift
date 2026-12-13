@@ -4,19 +4,11 @@ import Foundation
 import Testing
 @testable import ReleaseKit
 
-private final class PrinterSpy: Printer, @unchecked Sendable {
-    var messages: [String] = []
-
-    func print(_ string: String) {
-        messages.append(string)
-    }
-}
-
 /// Drives the real shell: the point of this type is what the spawned process sees, which a mocked runner
 /// cannot show.
 @Suite("ReleaseCommandExecutorDefault — real shell", .serialized)
 struct ReleaseCommandExecutorTests {
-    private let sut = ReleaseCommandExecutorDefault(printer: PrinterSpy())
+    private let sut = ReleaseCommandExecutorDefault()
 
     private func makeTemporaryDirectory(named name: String = UUID().uuidString) throws -> AbsolutePath {
         let url = FileManager.default.temporaryDirectory.appendingPathComponent(name)

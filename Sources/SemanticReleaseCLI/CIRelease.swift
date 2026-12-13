@@ -1,6 +1,5 @@
 import ArgumentParser
 
-@main
 struct CIRelease: AsyncParsableCommand {
     static let configuration = CommandConfiguration(
         commandName: "semantic-release",
